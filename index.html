@@ -136,17 +136,15 @@
   </div>
 
 <script>
-  const PID="satark-india-b1a64",KEY="AIzaSyBVU2ICHlLxj06poQOgX-Qvnqy9eiCl7-o";
-  const HOST="firestore"+".googleapis.com";
-  const FS="https://"+HOST+"/v1/projects/"+PID+"/databases/(default)/documents";
+  const KEY="AIzaSyBVU2ICHlLxj06poQOgX-Qvnqy9eiCl7-o";
+  const RTDB="https://satark-india-b1a64-default-rtdb"+".asia-southeast1.firebasedatabase.app";
   const AUTH="https://identitytoolkit"+"about:sanitized"+KEY;
-  
   let tab="mobile",hi=true,tok=localStorage.getItem("satark_tok")||"";
   const dbT=document.getElementById("dbStatusText");
 
-  fetch(FS+"/reports?pageSize=1&key="+KEY).then(async r=>{
+  fetch(RTDB+"/reports.json?shallow=true").then(r=>{
     if(r.ok){dbT.className="";dbT.innerText="VERIFIED COMMUNITY DATABASE CONNECTED";}
-    else{const e=await r.json();dbT.innerText="DB: "+(e.error?.message||"CHECK RULES");}
+    else{dbT.innerText="DB ERROR: "+r.status;}
   }).catch(()=>{dbT.innerText="NETWORK ERROR";});
 
   window.toggleLang=()=>{
@@ -175,10 +173,11 @@
     if(!val)return alert("कृपया पहले जानकारी दर्ज करें!");
     res.style.display="block";res.className="result-box res-clean";res.innerText="डेटाबेस में जांच हो रही है...";
     try{
-      const r=await fetch(FS+":runQuery?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"reports"}],where:{compositeFilter:{op:"AND",filters:[{fieldFilter:{field:{fieldPath:"value"},op:"EQUAL",value:{stringValue:val}}},{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"approved"}}}]}}}})});
-      const rows=await r.json(),m=rows.filter(x=>x.document);
+      const r=await fetch(RTDB+"/reports.json");
+      const data=await r.json()||{};
+      const m=Object.values(data).filter(x=>x&&x.value===val&&x.status==="approved");
       if(m.length>0){
-        let list="";m.forEach(x=>{const f=x.document.fields;list+=`<br>• <b>${f.category?.stringValue||"Scam"}:</b> ${f.description?.stringValue||""}`;});
+        let list="";m.forEach(x=>{list+=`<br>• <b>${x.category||"Scam"}:</b> ${x.description||""}`;});
         res.className=m.length>=2?"result-box res-reported":"result-box res-suspicious";
         res.innerHTML=`<b>⚠️ RISK STATUS: ${m.length>=2?"REPORTED":"SUSPICIOUS"} (${m.length} Reports)</b>${list}`;
       }else if(tab==="url"&&(val.startsWith("http://")||val.endsWith(".apk")||/\d+\.\d+\.\d+\.\d+/.test(val))){
@@ -195,8 +194,8 @@
     if(/otp|pin|password|cvv/i.test(description))return alert("OTP, PIN या पासवर्ड न लिखें!");
     msg.style.color="#38bdf8";msg.innerText="सेव हो रहा है...";
     try{
-      const r=await fetch(FS+"/reports?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fields:{type:{stringValue:type},value:{stringValue:value},category:{stringValue:category},description:{stringValue:description},status:{stringValue:"pending"},createdAt:{timestampValue:new Date().toISOString()}}})});
-      if(!r.ok){const e=await r.json();throw new Error(e.error?.message||"Failed");}
+      const r=await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,value,category,description,status:"pending",createdAt:new Date().toISOString()})});
+      if(!r.ok)throw new Error("Save failed");
       msg.style.color="#34d399";msg.innerText="✅ रिपोर्ट सेव हो गई! एडमिन अप्रूवल के बाद पब्लिक दिखेगी।";
       document.getElementById("repValue").value="";document.getElementById("repCategory").value="";document.getElementById("repDesc").value="";
     }catch(e){msg.style.color="#f87171";msg.innerText="❌ सेव नहीं हुआ: "+e.message;}
@@ -221,14 +220,14 @@
 
   async function loadPending(){
     const l=document.getElementById("pendingList");l.innerText="लोड हो रहा है...";
-    const r=await fetch(FS+":runQuery?key="+KEY,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:JSON.stringify({structuredQuery:{from:[{collectionId:"reports"}],where:{fieldFilter:{field:{fieldPath:"status"},op:"EQUAL",value:{stringValue:"pending"}}}}})});
-    const rows=await r.json(),p=rows.filter(x=>x.document);
+    const r=await fetch(RTDB+"/reports.json"),data=await r.json()||{};
+    const p=Object.entries(data).filter(([k,v])=>v&&v.status==="pending");
     if(!p.length){l.innerHTML="<p style='color:#94a3b8;font-size:13px'>कोई पेंडिंग रिपोर्ट नहीं है।</p>";return;}
-    l.innerHTML="";p.forEach(x=>{const f=x.document.fields;l.innerHTML+=`<div class="item"><div style="font-size:13px"><b>[${(f.type?.stringValue||"").toUpperCase()}]</b> ${f.value?.stringValue||""}</div><div style="font-size:12px;color:#cbd5e1;margin:4px 0">${f.category?.stringValue||""}: ${f.description?.stringValue||""}</div><button class="btn-sm" style="background:#10b981" onclick="modRep('${x.document.name}','approve')">✓ Approve</button><button class="btn-sm" style="background:#ef4444" onclick="modRep('${x.document.name}','del')">✕ Reject</button></div>`;});
+    l.innerHTML="";p.forEach(([id,f])=>{l.innerHTML+=`<div class="item"><div style="font-size:13px"><b>[${(f.type||"").toUpperCase()}]</b> ${f.value||""}</div><div style="font-size:12px;color:#cbd5e1;margin:4px 0">${f.category||""}: ${f.description||""}</div><button class="btn-sm" style="background:#10b981" onclick="modRep('${id}','approve')">✓ Approve</button><button class="btn-sm" style="background:#ef4444" onclick="modRep('${id}','del')">✕ Reject</button></div>`;});
   }
 
-  window.modRep=async(p,a)=>{
-    await fetch("https://"+HOST+"/v1/"+p+(a==="approve"?"?updateMask.fieldPaths=status&key=":"?key=")+KEY,{method:a==="approve"?"PATCH":"DELETE",headers:{"Content-Type":"application/json","Authorization":"Bearer "+tok},body:a==="approve"?JSON.stringify({fields:{status:{stringValue:"approved"}}}):null});
+  window.modRep=async(id,a)=>{
+    await fetch(RTDB+"/reports/"+id+".json?auth="+tok,{method:a==="approve"?"PATCH":"DELETE",headers:{"Content-Type":"application/json"},body:a==="approve"?JSON.stringify({status:"approved"}):null});
     loadPending();
   };
 </script>
