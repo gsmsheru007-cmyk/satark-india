@@ -265,4 +265,46 @@
 
   window.startCam=async()=>{
     const vid=document.getElementById("qrVideo");
-    if(!("Bar
+    if(!("BarcodeDetector" in window))return alert("आपके ब्राउज़र में सीधा QR स्कैनर उपलब्ध नहीं है, कृपया UPI ID या लिंक पेस्ट करके जांचें।");
+    try{
+      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+      vid.srcObject=camStream;vid.style.display="block";await vid.play();
+      const det=new BarcodeDetector({formats:["qr_code"]});
+      const scan=async()=>{if(!camStream)return;const codes=await det.detect(vid);if(codes.length>0){const raw=codes[0].rawValue;stopCam();smartAnalyze(raw,"qr");return;}requestAnimationFrame(scan);};
+      scan();
+    }catch(e){alert("कैमरा अनुमति नहीं मिली: "+e.message);}
+  };
+
+  window.submitReport=async()=>{
+    const type=document.getElementById("repType").value,value=norm(type,document.getElementById("repValue").value),category=document.getElementById("repCategory").value.trim(),description=document.getElementById("repDesc").value.trim(),msg=document.getElementById("repStatusMsg");
+    if(!value||value.length<4||!category||!description)return alert("सभी फ़ील्ड सही से भरें!");
+    if(/otp|pin|password|cvv/i.test(description))return alert("OTP, PIN या पासवर्ड न लिखें!");
+    msg.style.color="#06b6d4";msg.innerText="डेटाबेस में सेव हो रहा है...";
+    try{
+      const r=await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,value,category,description,status:"approved",createdAt:new Date().toISOString()})});
+      if(!r.ok)throw new Error("Save failed");
+      msg.style.color="#10b981";msg.innerText="✅ रिपोर्ट सेव होकर लाइव हो गई है! अब कोई भी इसे सर्च कर सकता है।";
+      document.getElementById("repValue").value="";document.getElementById("repCategory").value="";document.getElementById("repDesc").value="";
+      loadAll();
+    }catch(e){msg.style.color="#f87171";msg.innerText="❌ सेव नहीं हुआ: "+e.message;}
+  };
+
+  const qs=[
+    {q:"1. क्या पैसे प्राप्त करने (Receive Money) के लिए UPI PIN डालना पड़ता है?",o:["हाँ, हमेशा","नहीं, कभी नहीं"],a:1},
+    {q:"2. WhatsApp पर पुलिस की वर्दी में वीडियो कॉल करके 'Digital Arrest' की धमकी आए तो क्या करें?",o:["तुरंत पैसे भेजें","कॉल काटकर 1930 पर रिपोर्ट करें"],a:1},
+    {q:"3. अनजान नंबर से आई .apk फ़ाइल (जैसे RTO Challan.apk) डाउनलोड करने से क्या होता है?",o:["फ़ोन हैक और बैंक खाता खाली हो सकता है","कुछ नहीं होता"],a:0}
+  ];
+  let qi=0,sc=0;
+  function renderQ(){
+    const b=document.getElementById("quizBox");
+    if(qi>=qs.length){
+      b.innerHTML=`<div style="text-align:center;padding:10px"><div style="color:#eab308;font-weight:900;font-size:15px">🏆 आपका स्कोर: ${sc}/${qs.length}</div><p style="font-size:12px;color:#cbd5e1">${sc===3?"शाबाश! आप एक सतर्क साइबर योद्धा हैं।":"सावधान रहें! ठगों की चाल से बचने के लिए नियमों को याद रखें।"}</p><button class="action-btn" onclick="qi=0;sc=0;renderQ()">दोबारा टेस्ट दें</button></div>`;
+      return;
+    }
+    b.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:10px">${qs[qi].q}</div>`+qs[qi].o.map((x,i)=>`<button class="q-opt" onclick="ansQ(${i})">${x}</button>`).join("");
+  }
+  window.ansQ=(i)=>{if(i===qs[qi].a)sc++;qi++;renderQ();};
+  renderQ();
+</script>
+</body>
+</html>
