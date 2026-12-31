@@ -6,45 +6,130 @@
   <title>SATARK INDIA 2.0 - सतर्क रहें। सुरक्षित रहें।</title>
   <script src="https://unpkg.com"></script>
   <style>
-    :root { --bg: #040914; --card: #0a1222; --border: #162238; --cyan: #06b6d4; --gold: #eab308; --text: #f8fafc; --muted: #94a3b8; }
+    :root {
+      --bg: #040914;
+      --card: #0a1222;
+      --border: #162238;
+      --cyan: #06b6d4;
+      --gold: #eab308;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
     * { box-sizing: border-box; }
-    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
-    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: rgba(4, 9, 20, 0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      background: rgba(4, 9, 20, 0.95);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
     .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.5px; }
-    .shield-icon { background: var(--cyan); color: #040914; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; }
+    .shield-icon {
+      background: var(--cyan); color: #040914; width: 24px; height: 24px;
+      border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px;
+    }
     .nav-actions { display: flex; align-items: center; gap: 10px; }
     .nav-link { color: #cbd5e1; font-size: 13px; font-weight: 600; background: none; border: none; cursor: pointer; padding: 4px 6px; }
-    .lang-pill { border: 1px solid var(--gold); background: rgba(234, 179, 8, 0.1); color: var(--gold); padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
-    .hero { position: relative; padding: 36px 20px 28px; background: radial-gradient(circle at 80% 25%, rgba(234, 179, 8, 0.22) 0%, transparent 45%), radial-gradient(circle at 20% 70%, rgba(6, 182, 212, 0.18) 0%, transparent 50%), linear-gradient(180deg, #071124 0%, #040914 100%); border-bottom: 1px solid var(--border); }
-    .launch-badge { display: inline-block; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.08); color: #fde047; padding: 6px 12px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; }
-    .launch-sub { color: var(--cyan); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 16px; }
+    .lang-pill {
+      border: 1px solid var(--gold); background: rgba(234, 179, 8, 0.1); color: var(--gold);
+      padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer;
+    }
+    .hero {
+      position: relative;
+      padding: 36px 20px 28px;
+      background:
+        radial-gradient(circle at 80% 25%, rgba(234, 179, 8, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 20% 70%, rgba(6, 182, 212, 0.18) 0%, transparent 50%),
+        linear-gradient(180deg, #071124 0%, #040914 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .launch-badge {
+      display: inline-block;
+      border: 1px solid rgba(234, 179, 8, 0.5);
+      background: rgba(234, 179, 8, 0.08);
+      color: #fde047;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    .launch-sub {
+      color: var(--cyan);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 16px;
+    }
     .hero h1 { font-size: 40px; line-height: 1.12; margin: 0 0 16px; font-weight: 900; }
     .hero h1 span { color: var(--cyan); display: block; }
     .hero p { color: #cbd5e1; font-size: 15px; line-height: 1.6; margin: 0 0 24px; max-width: 460px; }
     .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
-    .btn-primary { background: var(--cyan); color: #040914; border: none; padding: 13px 20px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none; }
-    .btn-outline { background: rgba(15, 23, 42, 0.7); color: #fff; border: 1px solid #334155; padding: 13px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
-    .db-indicator { display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
-    .check-circle { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #10b981; color: #10b981; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+    .btn-primary {
+      background: var(--cyan); color: #040914; border: none; padding: 13px 20px;
+      border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none;
+    }
+    .btn-outline {
+      background: rgba(15, 23, 42, 0.7); color: #fff; border: 1px solid #334155;
+      padding: 13px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none;
+    }
+    .db-indicator {
+      display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .check-circle {
+      width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #10b981;
+      color: #10b981; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;
+    }
     .db-indicator strong { display: block; font-size: 13px; color: #f1f5f9; }
     .db-indicator small { font-size: 11px; letter-spacing: 0.8px; color: #34d399; font-weight: 700; }
     .db-indicator small.warn { color: #fbbf24; }
     .container { max-width: 540px; margin: auto; padding: 18px 16px 40px; }
     .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
-    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      padding: 10px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
     .tab-btn.active { background: rgba(6, 182, 212, 0.15); border-color: var(--cyan); color: var(--cyan); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 18px;
+    }
     .card h3 { margin: 0 0 4px; font-size: 17px; }
     .sub-check { font-size: 11px; color: #64748b; margin-bottom: 14px; }
-    input, select, textarea { width: 100%; background: #060b16; border: 1px solid #24324d; color: #fff; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
-    .action-btn { width: 100%; background: var(--cyan); color: #040914; border: none; padding: 13px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; }
+    input, select, textarea {
+      width: 100%; background: #060b16; border: 1px solid #24324d; color: #fff;
+      padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px;
+    }
+    .action-btn {
+      width: 100%; background: var(--cyan); color: #040914; border: none;
+      padding: 13px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer;
+    }
     .report-btn { background: #ef4444; color: #fff; }
-    .result-box { margin-top: 14px; padding: 13px; border-radius: 8px; font-size: 13px; display: none; line-height: 1.5; }
+    .result-box {
+      margin-top: 14px; padding: 13px; border-radius: 8px; font-size: 13px; display: none; line-height: 1.5;
+    }
     .res-reported { background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444; color: #fca5a5; }
     .res-suspicious { background: rgba(245, 158, 11, 0.14); border: 1px solid #f59e0b; color: #fcd34d; }
     .res-clean { background: rgba(6, 182, 212, 0.12); border: 1px solid var(--cyan); color: #bae6fd; }
     .gov-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
-    .gov-item { display: flex; justify-content: space-between; align-items: center; background: #060b16; border: 1px solid #1e2d4a; padding: 12px 14px; border-radius: 8px; text-decoration: none; color: #f8fafc; }
+    .gov-item {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #060b16; border: 1px solid #1e2d4a; padding: 12px 14px;
+      border-radius: 8px; text-decoration: none; color: #f8fafc;
+    }
     .gov-item span { font-size: 13px; font-weight: 700; display: block; }
     .gov-item small { font-size: 11px; color: var(--muted); }
     .gov-tag { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
@@ -347,18 +432,4 @@
       document.getElementById("repValue").value = "";
       document.getElementById("repCategory").value = "";
       document.getElementById("repDesc").value = "";
-    } catch (e) {
-      msg.style.color = "#f87171";
-      msg.innerText = "❌ सबमिशन एरर: " + e.message;
-    }
-  };
-
-  window.toggleAdmin = () => {
-    const box = document.getElementById("adminBox");
-    box.style.display = box.style.display === "none" ? "block" : "none";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  window.adminLogin = async () => {
-    try {
-      await signInWithEmailAndPassword(auth, document.getElementById("admEmail").value, document.getElementById("ada
+    } catch (e
