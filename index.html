@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SATARK INDIA 2.0 - सतर्क रहें। सुरक्षित रहें।</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    :root { --bg: #040914; --card: #0a1222; --border: #162238; --cyan: #06b6d4; --gold: #eab308; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; }
+    body { background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; overflow-x: hidden; }
+    .navbar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; background: rgba(4, 9, 20, 0.95); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; letter-spacing: 0.5px; }
+    .shield-icon { background: var(--cyan); color: #040914; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .nav-link { color: #cbd5e1; font-size: 13px; font-weight: 600; background: none; border: none; cursor: pointer; padding: 4px 6px; }
+    .lang-pill { border: 1px solid var(--gold); background: rgba(234, 179, 8, 0.1); color: var(--gold); padding: 5px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+    .hero { position: relative; padding: 36px 20px 28px; background: radial-gradient(circle at 80% 25%, rgba(234, 179, 8, 0.22) 0%, transparent 45%), radial-gradient(circle at 20% 70%, rgba(6, 182, 212, 0.18) 0%, transparent 50%), linear-gradient(180deg, #071124 0%, #040914 100%); border-bottom: 1px solid var(--border); }
+    .launch-badge { display: inline-block; border: 1px solid rgba(234, 179, 8, 0.5); background: rgba(234, 179, 8, 0.08); color: #fde047; padding: 6px 12px; border-radius: 4px; font-size: 11px; font-weight: 700; letter-spacing: 1px; margin-bottom: 10px; }
+    .launch-sub { color: var(--cyan); font-size: 11px; font-weight: 700; letter-spacing: 1.5px; margin-bottom: 16px; }
+    .hero h1 { font-size: 40px; line-height: 1.12; margin: 0 0 16px; font-weight: 900; }
+    .hero h1 span { color: var(--cyan); display: block; }
+    .hero p { color: #cbd5e1; font-size: 15px; line-height: 1.6; margin: 0 0 24px; max-width: 460px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 26px; }
+    .btn-primary { background: var(--cyan); color: #040914; border: none; padding: 13px 20px; border-radius: 8px; font-weight: 800; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .btn-outline { background: rgba(15, 23, 42, 0.7); color: #fff; border: 1px solid #334155; padding: 13px 20px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+    .db-indicator { display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+    .check-circle { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid #10b981; color: #10b981; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+    .db-indicator strong { display: block; font-size: 13px; color: #f1f5f9; }
+    .db-indicator small { font-size: 11px; letter-spacing: 0.8px; color: #34d399; font-weight: 700; }
+    .db-indicator small.warn { color: #fbbf24; }
+    .container { max-width: 540px; margin: auto; padding: 18px 16px 40px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 16px; }
+    .tab-btn { background: var(--card); border: 1px solid var(--border); color: var(--muted); padding: 10px 4px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: rgba(6, 182, 212, 0.15); border-color: var(--cyan); color: var(--cyan); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 18px; }
+    .card h3 { margin: 0 0 4px; font-size: 17px; }
+    .sub-check { font-size: 11px; color: #64748b; margin-bottom: 14px; }
+    input, select, textarea { width: 100%; background: #060b16; border: 1px solid #24324d; color: #fff; padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+    .action-btn { width: 100%; background: var(--cyan); color: #040914; border: none; padding: 13px; border-radius: 8px; font-weight: 800; font-size: 15px; cursor: pointer; }
+    .report-btn { background: #ef4444; color: #fff; }
+    .result-box { margin-top: 14px; padding: 13px; border-radius: 8px; font-size: 13px; display: none; line-height: 1.5; }
+    .res-reported { background: rgba(239, 68, 68, 0.14); border: 1px solid #ef4444; color: #fca5a5; }
+    .res-suspicious { background: rgba(245, 158, 11, 0.14); border: 1px solid #f59e0b; color: #fcd34d; }
+    .res-clean { background: rgba(6, 182, 212, 0.12); border: 1px solid var(--cyan); color: #bae6fd; }
+    .gov-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+    .gov-item { display: flex; justify-content: space-between; align-items: center; background: #060b16; border: 1px solid #1e2d4a; padding: 12px 14px; border-radius: 8px; text-decoration: none; color: #f8fafc; }
+    .gov-item span { font-size: 13px; font-weight: 700; display: block; }
+    .gov-item small { font-size: 11px; color: var(--muted); }
+    .gov-tag { background: rgba(16, 185, 129, 0.15); color: #34d399; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+    .item { background: #060b16; padding: 12px; border-radius: 8px; margin-top: 10px; border-left: 4px solid var(--gold); }
+    .btn-sm { padding: 7px 12px; border: none; border-radius: 6px; font-weight: bold; font-size: 12px; cursor: pointer; margin-right: 6px; color: #fff; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <div class="shield-icon">S</div>
+      <span>SATARK INDIA 2.0</span>
+    </div>
+    <div class="nav-actions">
+      <button class="nav-link" onclick="toggleAdmin()" id="navAdminBtn">Admin Login</button>
+      <button class="lang-pill" onclick="toggleLang()" id="langBtn">हिन्दी ↔ EN</button>
+    </div>
+  </nav>
+
+  <section class="hero" id="heroSection">
+    <div class="launch-badge">✦ HAPPY NEW YEAR 2027 ✦</div>
+    <div class="launch-sub">SPECIAL LAUNCH EDITION • 01 JANUARY 2027</div>
+    <h1 id="heroTitle">सतर्क रहें।<span>सुरक्षित रहें।</span></h1>
+    <p id="heroDesc">डिजिटल धोखाधड़ी के खिलाफ भारत की जन सुरक्षा ढाल। जांचें, समझें और संदिग्ध गतिविधि की रिपोर्ट करें।</p>
+    <div class="hero-btns">
+      <a href="#checkerBox" class="btn-primary" id="btnCheckNow">अभी जांचें ↗</a>
+      <a href="#reportBox" class="btn-outline" id="btnReportNow">स्कैम रिपोर्ट करें</a>
+    </div>
+    <div class="db-indicator">
+      <div class="check-circle" id="dbIcon">✓</div>
+      <div>
+        <strong id="honestTitle">Honest safety checks</strong>
+        <small id="dbStatusText" class="warn">CONNECTING TO VERIFIED DATABASE...</small>
+      </div>
+    </div>
+  </section>
+
+  <div class="container" id="adminBox" style="display:none;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="margin:0;">🔐 Admin Moderation Panel</h3>
+        <button class="btn-sm" style="background:#334155;" onclick="toggleAdmin()">✕ बंद करें</button>
+      </div>
+      <div id="loginDiv">
+        <input type="email" id="admEmail" placeholder="Admin Email" />
+        <input type="password" id="admPass" placeholder="Password" />
+        <button class="action-btn" onclick="adminLogin()">Admin लॉग इन करें</button>
+      </div>
+      <div id="panelDiv" style="display:none;">
+        <button class="btn-sm" onclick="adminLogout()" style="background:#475569; float:right;">Logout</button>
+        <p style="font-size:13px; color:var(--cyan); margin-top:0;">⏳ पेंडिंग रिपोर्ट्स (अप्रूवल के लिए):</p>
+        <div id="pendingList">लोड हो रहा है...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container" id="mainContent">
+
+    <div class="card" id="checkerBox">
+      <h3 id="chkHeading">🔍 डिजिटल फ्रॉड जांचें</h3>
+      <div class="sub-check">Connected Checks: Approved Community DB + Format & Pattern Rules</div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('mobile', this)">📱 Mobile</button>
+        <button class="tab-btn" onclick="switchTab('upi', this)">₹ UPI ID</button>
+        <button class="tab-btn" onclick="switchTab('url', this)">🔗 URL</button>
+        <button class="tab-btn" onclick="switchTab('qr', this)">📷 QR Scan</button>
+      </div>
+
+      <div id="textCheckerArea">
+        <input type="text" id="searchInput" placeholder="10 अंकों का मोबाइल नंबर दर्ज करें..." />
+        <button class="action-btn" onclick="runCheck()" id="runCheckBtn">जांच शुरू करें</button>
+      </div>
+
+      <div id="qrCheckerArea" style="display:none;">
+        <button class="action-btn" style="background:#10b981;" onclick="startQR()">📷 कैमरा से QR कोड स्कैन करें</button>
+        <div id="qrReader" style="margin-top:10px;"></div>
+      </div>
+
+      <div id="checkResult" class="result-box"></div>
+    </div>
+
+    <div class="card" id="reportBox">
+      <h3 id="repHeading">🚨 नया स्कैम रिपोर्ट करें</h3>
+      <p style="font-size:12px; color:#f87171; margin:4px 0 12px;">⚠️ सुरक्षा नियम: कभी भी अपना OTP, UPI PIN या बैंक पासवर्ड दर्ज न करें।</p>
+      <select id="repType">
+        <option value="mobile">Mobile Number</option>
+        <option value="upi">UPI ID</option>
+        <option value="url">Suspicious Website / URL</option>
+        <option value="qr">QR Code Data</option>
+      </select>
+      <input type="text" id="repValue" placeholder="संदिग्ध नंबर, UPI ID या लिंक लिखें" />
+      <input type="text" id="repCategory" placeholder="धोखाधड़ी का प्रकार (जैसे: KYC Scam, Fake Job, APK)" />
+      <textarea id="repDesc" rows="3" placeholder="घटना का विवरण लिखें (OTP न लिखें)..."></textarea>
+      <button class="action-btn report-btn" onclick="submitReport()" id="repSubmitBtn">रिपोर्ट सबमिट करें</button>
+      <div id="repStatusMsg" style="margin-top:10px; font-size:13px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 id="govHeading">🏛️ आधिकारिक सरकारी सहायता (Govt. Portals)</h3>
+      <div class="sub-check">तत्काल साइबर शिकायत और नंबर ब्लॉक करने के लिए सीधे सरकारी लिंक</div>
+      <div class="gov-grid">
+        <a href="tel:1930" class="gov-item">
+          <div>
+            <span>📞 राष्ट्रीय साइबर हेल्पलाइन: 1930</span>
+            <small>वित्तीय धोखाधड़ी होने पर तुरंत कॉल करें (24×7)</small>
+          </div>
+          <div class="gov-tag">CALL NOW</div>
+        </a>
+        <a href="https://cybercrime.gov.in" target="_blank" class="gov-item">
+          <div>
+            <span>🌐 National Cyber Crime Portal</span>
+            <small>cybercrime.gov.in — ऑनलाइन शिकायत दर्ज करें</small>
+          </div>
+          <div class="gov-tag">GOV.IN ↗</div>
+        </a>
+        <a href="https://sancharsaathi.gov.in" target="_blank" class="gov-item">
+          <div>
+            <span>🛡️ Chakshu (संचार साथी पोर्टल)</span>
+            <small>संदिग्ध कॉल, SMS या WhatsApp नंबर रिपोर्ट करें</small>
+          </div>
+          <div class="gov-tag">CHAKSHU ↗</div>
+        </a>
+        <a href="https://sancharsaathi.gov.in" target="_blank" class="gov-item">
+          <div>
+            <span>📵 CEIR मोबाइल ब्लॉक पोर्टल</span>
+            <small>चोरी या गुम हुए फ़ोन को तुरंत ब्लॉक करें</small>
+          </div>
+          <div class="gov-tag">BLOCK ↗</div>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
+  import { getFirestore, collection, addDoc, query, where, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBVU2ICHlLxj06poQOgX-Qvnqy9eiCl7-o",
+    authDomain: "firebaseapp.com",
+    projectId: "satark-india-b1a64",
+    storageBucket: "satark-india-b1a64.firebasestorage.app",
+    messagingSenderId: "353900211835",
+    appId: "1:353900211835:web:a056fa5a0b94daec43fcde"
+  };
+
+  let db, auth;
+  let currentTab = "mobile";
+  let isHindi = true;
+  const dbText = document.getElementById("dbStatusText");
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+    auth = getAuth(app);
+    dbText.className = "";
+    dbText.innerText = "VERIFIED COMMUNITY DATABASE CONNECTED";
+  } catch (err) {
+    dbText.className = "warn";
+    dbText.innerText = "DATABASE CONNECTION ERROR";
+  }
+
+  window.toggleLang = () => {
+    isHindi = !isHindi;
+    document.getElementById("heroTitle").innerHTML = isHindi ? "सतर्क रहें।<span>सुरक्षित रहें।</span>" : "Stay Alert.<span>Stay Safe.</span>";
+    document.getElementById("heroDesc").innerText = isHindi
+      ? "डिजिटल धोखाधड़ी के खिलाफ भारत की जन सुरक्षा ढाल। जांचें, समझें और संदिग्ध गतिविधि की रिपोर्ट करें।"
+      : "India's public safety shield against digital fraud. Verify, understand, and report suspicious activity.";
+    document.getElementById("btnCheckNow").innerText = isHindi ? "अभी जांचें ↗" : "Check Now ↗";
+    document.getElementById("btnReportNow").innerText = isHindi ? "स्कैम रिपोर्ट करें" : "Report Scam";
+    document.getElementById("chkHeading").innerText = isHindi ? "🔍 डिजिटल फ्रॉड जांचें" : "🔍 Verify Digital Fraud";
+    document.getElementById("runCheckBtn").innerText = isHindi ? "जांच शुरू करें" : "Verify Now";
+    document.getElementById("repHeading").innerText = isHindi ? "🚨 नया स्कैम रिपोर्ट करें" : "🚨 Report a New Scam";
+    document.getElementById("repSubmitBtn").innerText = isHindi ? "रिपोर्ट सबमिट करें" : "Submit Report";
+    document.getElementById("govHeading").innerText = isHindi ? "🏛️ आधिकारिक सरकारी सहायता (Govt. Portals)" : "🏛️ Official Govt. Cyber Helplines";
+  };
+
+  window.switchTab = (tab, btn) => {
+    currentTab = tab;
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const res = document.getElementById("checkResult");
+    res.style.display = "none";
+
+    if (tab === "qr") {
+      document.getElementById("textCheckerArea").style.display = "none";
+      document.getElementById("qrCheckerArea").style.display = "block";
+    } else {
+      document.getElementById("textCheckerArea").style.display = "block";
+      document.getElementById("qrCheckerArea").style.display = "none";
+      const inp = document.getElementById("searchInput");
+      inp.value = "";
+      if (tab === "mobile") inp.placeholder = "10 अंकों का मोबाइल नंबर दर्ज करें...";
+      if (tab === "upi") inp.placeholder = "UPI ID दर्ज करें (जैसे: fraud@okaxis)...";
+      if (tab === "url") inp.placeholder = "संदिग्ध लिंक दर्ज करें (https://...)";
+    }
+  };
+
+  function normalize(type, raw) {
+    let v = raw.trim().toLowerCase();
+    if (type === "mobile") v = v.replace(/^\+91/, "").replace(/[\s-]/g, "");
+    return v;
+  }
+
+  window.runCheck = async () => {
+    const val = normalize(currentTab, document.getElementById("searchInput").value);
+    const res = document.getElementById("checkResult");
+    if (!val) return alert("कृपया पहले जानकारी दर्ज करें!");
+
+    res.style.display = "block";
+    res.className = "result-box res-clean";
+    res.innerText = "सेंट्रल कम्युनिटी डेटाबेस में जांच हो रही है...";
+
+    try {
+      const q = query(
+        collection(db, "reports"),
+        where("type", "==", currentTab),
+        where("value", "==", val),
+        where("status", "==", "approved")
+      );
+      const snap = await getDocs(q);
+      const count = snap.size;
+
+      if (count > 0) {
+        let list = "";
+        snap.forEach(d => {
+          const item = d.data();
+          list += `<br>• <b>${item.category}:</b> ${item.description}`;
+        });
+        const high = count >= 2;
+        res.className = high ? "result-box res-reported" : "result-box res-suspicious";
+        res.innerHTML = `<b>⚠️ RISK STATUS: ${high ? 'REPORTED' : 'SUSPICIOUS'} (${count} Approved Reports)</b>${list}`;
+      } else {
+        if (currentTab === "url" && (val.startsWith("http://") || val.endsWith(".apk") || /\d+\.\d+\.\d+\.\d+/.test(val))) {
+          res.className = "result-box res-suspicious";
+          res.innerHTML = `<b>⚠️ RISK STATUS: SUSPICIOUS</b><br>डेटाबेस में रिपोर्ट नहीं है, लेकिन यह लिंक असुरक्षित (HTTP / APK / IP लिंक) है।`;
+        } else {
+          res.className = "result-box res-clean";
+          res.innerHTML = `<b>ℹ️ RISK STATUS: NO REPORTS FOUND</b><br>हमारे कम्युनिटी डेटाबेस में इसके खिलाफ कोई रिपोर्ट नहीं मिली है। इसका अर्थ यह नहीं है कि यह सुरक्षित है—हमेशा सतर्क रहें।`;
+        }
+      }
+    } catch (e) {
+      res.innerText = "त्रुटि: " + e.message;
+    }
+  };
+
+  window.startQR = async () => {
+    const res = document.getElementById("checkResult");
+    const qr = new Html5Qrcode("qrReader");
+    qr.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, async (text) => {
+      qr.stop();
+      res.style.display = "block";
+      res.className = "result-box res-clean";
+      let extracted = text.trim().toLowerCase();
+      if (extracted.startsWith("upi://")) {
+        const m = extracted.match(/pa=([^&]+)/);
+        if (m) extracted = m[1];
+      }
+      res.innerHTML = `<b>स्कैन डेटा:</b> ${extracted}<br>डेटाबेस में जांच हो रही है...`;
+      const q = query(collection(db, "reports"), where("value", "==", extracted), where("status", "==", "approved"));
+      const snap = await getDocs(q);
+      if (!snap.empty) {
+        res.className = "result-box res-reported";
+        res.innerHTML = `<b>⚠️ RISK STATUS: REPORTED (${snap.size} Reports)</b><br>स्कैन डेटा: ${extracted}<br>सावधान! इस QR से जुड़े खाते पर फ्रॉड की रिपोर्ट दर्ज है।`;
+      } else {
+        res.innerHTML = `<b>ℹ️ RISK STATUS: NO REPORTS FOUND</b><br>स्कैन डेटा: ${extracted}<br>डेटाबेस में कोई रिपोर्ट नहीं मिली, पेमेंट से पहले नाम ज़रूर जांचें।`;
+      }
+    }).catch(err => alert("कैमरा एक्सेस नहीं मिला: " + err));
+  };
+
+  window.submitReport = async () => {
+    const type = document.getElementById("repType").value;
+    const value = normalize(type, document.getElementById("repValue").value);
+    const category = document.getElementById("repCategory").value.trim();
+    const description = document.getElementById("repDesc").value.trim();
+    const msg = document.getElementById("repStatusMsg");
+
+    if (!value || value.length < 4 || !category || !description) {
+      return alert("कृपया सभी फ़ील्ड सही से भरें!");
+    }
+    if (/otp|pin|password|cvv/i.test(description)) {
+      return alert("सुरक्षा चेतावनी: कृपया विवरण में OTP, PIN या पासवर्ड न लिखें!");
+    }
+
+    msg.style.color = "#38bdf8";
+    msg.innerText = "डेटाबेस में सेव हो रहा है...";
+
+    try {
+      await addDoc(collection(db, "reports"), {
+        type, value, category, description,
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+      msg.style.color = "#34d399";
+      msg.innerText = "✅ आपकी रिपोर्ट सेव हो गई है! एडमिन अप्रूवल के बाद यह पब्लिक दिखेगी।";
+      document.getElementById("repValue").value = "";
+      document.getElementById("repCategory").value = "";
+      document.getElementById("repDesc").value = "";
+    } catch (e) {
+      msg.style.color = "#f87171";
+      msg.innerText = "❌ सबमिशन एरर: " + e.message;
+    }
+  };
+
+  window.toggleAdmin = () => {
+    const box = document.getElementById("adminBox");
+    box.style.display = box.style.display === "none" ? "block" : "none";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  window.adminLogin = async () => {
+    try {
+      await signInWithEmailAndPassword(auth, document.getElementById("admEmail").value, document.getElementById("ada
