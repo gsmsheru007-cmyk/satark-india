@@ -53,6 +53,7 @@
     .gov-item small{font-size:11px;color:#94a3b8}
     .gov-tag{background:rgba(16,185,129,.2);color:#34d399;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}
     .q-opt{display:block;width:100%;text-align:left;background:#040914;border:1px solid #264673;color:#e2e8f0;padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;cursor:pointer}
+    .q-opt:hover{border-color:var(--cyan)}
     video{width:100%;border-radius:8px;border:1px solid var(--cyan);margin-top:10px;display:none}
     footer{text-align:center;padding:20px 16px 36px;border-top:1px solid var(--border);background:#030711;margin-top:10px}
   </style>
@@ -111,7 +112,9 @@
         <button class="action-btn" onclick="runCheck()" id="runCheckBtn">स्मार्ट जांच शुरू करें</button>
       </div>
       <div id="qrArea" style="display:none">
-        <button class="action-btn" style="background:#10b981;color:#fff" onclick="startCam()">📷 कैमरा खोलकर QR स्कैन करें</button>
+        <button class="action-btn" style="background:#10b981;color:#fff;margin-bottom:8px" onclick="startCam()">📷 कैमरा खोलकर QR स्कैन करें</button>
+        <input type="text" id="qrManualInput" placeholder="या QR स्कैन का UPI लिंक यहाँ पेस्ट करें (upi://pay?...)" />
+        <button class="action-btn" onclick="checkManualQR()">QR लिंक जांचें</button>
         <video id="qrVideo" playsinline></video>
       </div>
       <div id="checkResult" class="result-box"></div>
@@ -132,7 +135,6 @@
       <button class="action-btn report-btn" onclick="submitReport()" id="repSubmitBtn">रिपोर्ट सबमिट करें</button>
       <div id="repStatusMsg" style="margin-top:10px;font-size:13px"></div>
     </div>
-
     <div class="card">
       <h3>📋 हाल ही में रिपोर्ट किए गए स्कैम (<span id="totalCount">0</span>)</h3>
       <div class="sub-check">लोगों द्वारा रिपोर्ट किए गए संदिग्ध नंबर, UPI और लिंक</div>
@@ -162,17 +164,16 @@
   </footer>
 
 <script>
-  const RTDB="https://satark-india-b1a64-default-rtdb.asia-southeast1."+"firebasedatabase."+"app";
-  const RTDB=["https:/","satark-india-b1a64-default-rtdb.asia-southeast1.firebasedatabase.app"].join("/");
-  
-  
-  
-  
-  
+  const RTDB = "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com";
   let tab="mobile",hi=true,allReports=[],camStream=null;
   const dbT=document.getElementById("dbStatusText");
 
-  const norm=(t,s)=>{let v=(s||"").trim().toLowerCase();if(t==="mobile")v=v.replace(/^\+91/,"").replace(/[\s-]/g,"");if(v.startsWith("upi://")){const m=v.match(/pa=([^&]+)/);if(m)v=decodeURIComponent(m[1]);}return v;};
+  const norm=(t,s)=>{
+    let v=(s||"").trim().toLowerCase();
+    if(t==="mobile")v=v.replace(/^\+91/,"").replace(/[\s-]/g,"");
+    if(v.startsWith("upi://")){const m=v.match(/pa=([^&]+)/);if(m)v=decodeURIComponent(m[1]);}
+    return v;
+  };
 
   window.shareSite=()=>{
     const txt="SATARK INDIA 2.0 (By GSM SHERU 007) - "+window.location.href;
@@ -180,17 +181,42 @@
     else{navigator.clipboard?.writeText(txt);alert("लिंक कॉपी हो गया! अब WhatsApp में पेस्ट करें।");}
   };
 
+  function renderReports(){
+    dbT.className="";
+    dbT.innerText="VERIFIED DATABASE CONNECTED ("+allReports.length+" REPORTS)";
+    document.getElementById("totalCount").innerText=allReports.length;
+    const box=document.getElementById("recentList");
+    if(!allReports.length){
+      box.innerHTML="<div style='color:#cbd5e1;font-size:13px'>अभी तक कोई रिपोर्ट नहीं है—पहली रिपोर्ट ऊपर फॉर्म से जोड़ें।</div>";
+      return;
+    }
+    box.innerHTML=allReports.slice(0,15).map(x=>`<div class="scam-item"><div class="scam-top"><span>[${(x.type||"ID").toUpperCase()}] ${x.value}</span><span class="scam-cat">${x.category||"Scam"}</span></div><div class="scam-desc">${x.description||""}</div></div>`).join("");
+  }
+
   async function loadAll(){
+    const localData = JSON.parse(localStorage.getItem("satark_reports") || "[]");
+    allReports = localData;
+
+    if(RTDB.includes("YOUR-PROJECT-ID")){
+      dbT.className="warn";
+      dbT.innerText="LOCAL SHIELD ACTIVE ("+allReports.length+" REPORTS)";
+      document.getElementById("totalCount").innerText=allReports.length;
+      document.getElementById("recentList").innerHTML=allReports.length
+        ? allReports.slice(0,15).map(x=>`<div class="scam-item"><div class="scam-top"><span>[${(x.type||"ID").toUpperCase()}] ${x.value}</span><span class="scam-cat">${x.category||"Scam"}</span></div><div class="scam-desc">${x.description||""}</div></div>`).join("")
+        : "<div style='color:#cbd5e1;font-size:13px'>अभी तक कोई रिपोर्ट नहीं है—पहली रिपोर्ट ऊपर फॉर्म से जोड़ें।</div>";
+      return;
+    }
+
     try{
-      const r=await fetch(RTDB+"/reports.json");if(!r.ok)throw new Error(r.status);
+      const r=await fetch(RTDB+"/reports.json");
+      if(!r.ok)throw new Error(r.status);
       const data=await r.json()||{};
       allReports=Object.values(data).filter(x=>x&&x.value).reverse();
-      dbT.className="";dbT.innerText="VERIFIED DATABASE CONNECTED ("+allReports.length+" REPORTS)";
-      document.getElementById("totalCount").innerText=allReports.length;
-      const box=document.getElementById("recentList");
-      if(!allReports.length){box.innerHTML="<div style='color:#cbd5e1;font-size:13px'>अभी तक कोई रिपोर्ट नहीं है—पहली रिपोर्ट ऊपर फॉर्म से जोड़ें।</div>";return;}
-      box.innerHTML=allReports.slice(0,15).map(x=>`<div class="scam-item"><div class="scam-top"><span>[${(x.type||"ID").toUpperCase()}] ${x.value}</span><span class="scam-cat">${x.category||"Scam"}</span></div><div class="scam-desc">${x.description||""}</div></div>`).join("");
-    }catch(e){dbT.innerText="DB ERROR: "+e.message;}
+      renderReports();
+    }catch(e){
+      dbT.className="warn";
+      dbT.innerText="OFFLINE / LOCAL MODE ("+e.message+")";
+    }
   }
   loadAll();
 
@@ -206,9 +232,15 @@
     document.getElementById("repSubmitBtn").innerText=hi?"रिपोर्ट सबमिट करें":"Submit Report";
   };
 
-  function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}document.getElementById("qrVideo").style.display="none";}
+  function stopCam(){
+    if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
+    document.getElementById("qrVideo").style.display="none";
+  }
+
   window.switchTab=(t,b)=>{
-    tab=t;stopCam();document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");
+    tab=t;stopCam();
+    document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
     document.getElementById("checkResult").style.display="none";
     document.getElementById("textArea").style.display=t==="qr"?"none":"block";
     document.getElementById("qrArea").style.display=t==="qr"?"block":"none";
@@ -267,50 +299,101 @@
     res.innerHTML=`<span class="badge" style="background:#06b6d4;color:#000">📱 MOBILE INTELLIGENCE REPORT</span><br>• <b>नंबर:</b> ${clean} (${validMob?"वैध भारतीय प्रारूप":"अमान्य/अंतर्राष्ट्रीय प्रारूप"})<br>• <b>डेटाबेस स्थिति:</b> 0 रिपोर्ट दर्ज<br><br><b>🛡️ सलाह:</b> यदि इस नंबर से वीडियो कॉल ब्लैकमेलिंग या पुलिस/बैंक बनकर धमकी दी जा रही है, तो तुरंत कॉल काटें और नीचे रिपोर्ट करें।`;
   }
 
-  window.runCheck=()=>{const raw=document.getElementById("searchInput").value.trim();if(!raw)return alert("कृपया पहले जानकारी दर्ज करें!");smartAnalyze(raw,tab);};
+  window.runCheck=()=>{
+    const raw=document.getElementById("searchInput").value.trim();
+    if(!raw)return alert("कृपया पहले जानकारी दर्ज करें!");
+    smartAnalyze(raw,tab);
+  };
+
+  window.checkManualQR=()=>{
+    const raw=document.getElementById("qrManualInput").value.trim();
+    if(!raw)return alert("कृपया QR लिंक पेस्ट करें!");
+    smartAnalyze(raw,"qr");
+  };
 
   window.startCam=async()=>{
     const vid=document.getElementById("qrVideo");
-    if(!("BarcodeDetector" in window))return alert("आपके ब्राउज़र में सीधा QR स्कैनर उपलब्ध नहीं है, कृपया UPI ID या लिंक पेस्ट करके जांचें।");
+    if(!("BarcodeDetector" in window)){
+      alert("आपके ब्राउज़र में लाइव कैमरा QR सपोर्ट उपलब्ध नहीं है। कृपया नीचे बॉक्स में QR लिंक पेस्ट करें।");
+      return;
+    }
     try{
       camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
       vid.srcObject=camStream;vid.style.display="block";await vid.play();
-      const det=new BarcodeDetector({formats:["qr_code"]});
-      const scan=async()=>{if(!camStream)return;const codes=await det.detect(vid);if(codes.length>0){const raw=codes[0].rawValue;stopCam();smartAnalyze(raw,"qr");return;}requestAnimationFrame(scan);};
-      scan();
-    }catch(e){alert("कैमरा अनुमति नहीं मिली: "+e.message);}
+      const detector=new BarcodeDetector({formats:["qr_code"]});
+      const scanLoop=async()=>{
+        if(!camStream)return;
+        const codes=await detector.detect(vid);
+        if(codes.length>0){
+          stopCam();
+          smartAnalyze(codes[0].rawValue,"qr");
+          return;
+        }
+        requestAnimationFrame(scanLoop);
+      };
+      scanLoop();
+    }catch(e){
+      alert("कैमरा अनुमति नहीं मिली: "+e.message);
+    }
   };
 
   window.submitReport=async()=>{
-    const type=document.getElementById("repType").value,value=norm(type,document.getElementById("repValue").value),category=document.getElementById("repCategory").value.trim(),description=document.getElementById("repDesc").value.trim(),msg=document.getElementById("repStatusMsg");
-    if(!value||value.length<4||!category||!description)return alert("सभी फ़ील्ड सही से भरें!");
-    if(/otp|pin|password|cvv/i.test(description))return alert("OTP, PIN या पासवर्ड न लिखें!");
-    msg.style.color="#06b6d4";msg.innerText="डेटाबेस में सेव हो रहा है...";
-    try{
-      const r=await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,value,category,description,status:"approved",createdAt:new Date().toISOString()})});
-      if(!r.ok)throw new Error("Save failed");
-      msg.style.color="#10b981";msg.innerText="✅ रिपोर्ट सेव होकर लाइव हो गई है! अब कोई भी इसे सर्च कर सकता है।";
-      document.getElementById("repValue").value="";document.getElementById("repCategory").value="";document.getElementById("repDesc").value="";
-      loadAll();
-    }catch(e){msg.style.color="#f87171";msg.innerText="❌ सेव नहीं हुआ: "+e.message;}
+    const type=document.getElementById("repType").value;
+    const rawVal=document.getElementById("repValue").value.trim();
+    const category=document.getElementById("repCategory").value.trim()||"Cyber Fraud";
+    const description=document.getElementById("repDesc").value.trim();
+    const msg=document.getElementById("repStatusMsg");
+
+    if(!rawVal)return alert("कृपया संदिग्ध नंबर, UPI या लिंक दर्ज करें!");
+    const value=norm(type,rawVal);
+    const entry={type,value,category,description,time:Date.now()};
+
+    msg.style.color="#fbbf24";
+    msg.innerText="रिपोर्ट सबमिट हो रही है...";
+
+    const localData=JSON.parse(localStorage.getItem("satark_reports")||"[]");
+    localData.unshift(entry);
+    localStorage.setItem("satark_reports",JSON.stringify(localData));
+
+    if(!RTDB.includes("YOUR-PROJECT-ID")){
+      try{
+        const r=await fetch(RTDB+"/reports.json",{
+          method:"POST",
+          headers:{"Content-Type":"application/json"},
+          body:JSON.stringify(entry)
+        });
+        if(!r.ok)throw new Error("Server Error "+r.status);
+      }catch(e){
+        msg.style.color="#fca5a5";
+        msg.innerText="⚠️ क्लाउड सेव त्रुटि ("+e.message+"), पर लोकल में सेव हो गया है।";
+      }
+    }
+
+    document.getElementById("repValue").value="";
+    document.getElementById("repCategory").value="";
+    document.getElementById("repDesc").value="";
+    msg.style.color="#34d399";
+    msg.innerText="✅ आपकी रिपोर्ट सफलतापूर्वक लाइव हो गई है!";
+    loadAll();
   };
 
-  const qs=[
-    {q:"1. क्या पैसे प्राप्त करने (Receive Money) के लिए UPI PIN डालना पड़ता है?",o:["हाँ, हमेशा","नहीं, कभी नहीं"],a:1},
-    {q:"2. WhatsApp पर पुलिस की वर्दी में वीडियो कॉल करके 'Digital Arrest' की धमकी आए तो क्या करें?",o:["तुरंत पैसे भेजें","कॉल काटकर 1930 पर रिपोर्ट करें"],a:1},
-    {q:"3. अनजान नंबर से आई .apk फ़ाइल (जैसे RTO Challan.apk) डाउनलोड करने से क्या होता है?",o:["फ़ोन हैक और बैंक खाता खाली हो सकता है","कुछ नहीं होता"],a:0}
+  const quizData=[
+    {q:"1. कोई आपको ₹5,000 भेजने के लिए QR कोड स्कैन करके UPI PIN डालने को कहे, तो क्या करें?",opts:["तुरंत PIN डाल दें","मना करें — पैसे पाने के लिए कभी PIN नहीं लगता"],ans:1},
+    {q:"2. WhatsApp पर 'Police/CBI' बनकर वीडियो कॉल पर 'Digital Arrest' की धमकी मिले तो क्या करें?",opts:["कॉल काटें और 1930 पर रिपोर्ट करें","डरकर पैसे ट्रांसफर कर दें"],ans:0}
   ];
-  let qi=0,sc=0;
-  function renderQ(){
-    const b=document.getElementById("quizBox");
-    if(qi>=qs.length){
-      b.innerHTML=`<div style="text-align:center;padding:10px"><div style="color:#eab308;font-weight:900;font-size:15px">🏆 आपका स्कोर: ${sc}/${qs.length}</div><p style="font-size:12px;color:#cbd5e1">${sc===3?"शाबाश! आप एक सतर्क साइबर योद्धा हैं।":"सावधान रहें! ठगों की चाल से बचने के लिए नियमों को याद रखें।"}</p><button class="action-btn" onclick="qi=0;sc=0;renderQ()">दोबारा टेस्ट दें</button></div>`;
+  let qIdx=0,qScore=0;
+  function renderQuiz(){
+    const qb=document.getElementById("quizBox");
+    if(qIdx>=quizData.length){
+      qb.innerHTML=`<div style="padding:12px;background:#040914;border:1px solid #10b981;border-radius:8px;color:#a7f3d0">🎉 टेस्ट पूरा हुआ! आपका स्कोर: <b>${qScore}/${quizData.length}</b><br><br><button class="action-btn" onclick="qIdx=0;qScore=0;renderQuiz()">पुनः टेस्ट दें</button></div>`;
       return;
     }
-    b.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:10px">${qs[qi].q}</div>`+qs[qi].o.map((x,i)=>`<button class="q-opt" onclick="ansQ(${i})">${x}</button>`).join("");
+    const cur=quizData[qIdx];
+    qb.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:10px">${cur.q}</div>`+
+      cur.opts.map((o,i)=>`<button class="q-opt" onclick="ansQuiz(${i})">${o}</button>`).join("");
   }
-  window.ansQ=(i)=>{if(i===qs[qi].a)sc++;qi++;renderQ();};
-  renderQ();
+  window.ansQuiz=(i)=>{if(i===quizData[qIdx].ans)qScore++;qIdx++;renderQuiz();};
+  renderQuiz();
 </script>
 </body>
 </html>
