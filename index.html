@@ -5,156 +5,161 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SATARK INDIA 2.0 - GSM SHERU 007</title>
   <style>
-    :root{--bg:#020611;--card:rgba(8,15,30,.84);--border:rgba(6,182,212,.28);--cyan:#06b6d4;--gold:#eab308;--text:#f8fafc;--muted:#94a3b8}
+    :root{--bg:#000805;--card:rgba(2,12,18,.42);--border:rgba(0,255,136,.45);--cyan:#00e5ff;--green:#00ff88;--gold:#eab308;--text:#ffffff;--muted:#cbd5e1}
     *{box-sizing:border-box}
     body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0;overflow-x:hidden}
-    #cyberCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-    .navbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(2,6,17,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
-    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px}
-    .shield-icon{background:var(--cyan);color:#020611;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 0 12px var(--cyan)}
-    .lang-pill{border:1px solid var(--gold);background:rgba(234,179,8,.12);color:var(--gold);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
-    .hero{padding:32px 20px 24px;background:radial-gradient(circle at 80% 20%,rgba(234,179,8,.18) 0%,transparent 48%),radial-gradient(circle at 15% 75%,rgba(6,182,212,.18) 0%,transparent 50%);border-bottom:1px solid var(--border)}
-    .dev-top{display:inline-block;background:rgba(6,182,212,.14);border:1px solid var(--cyan);color:#67e8f9;padding:5px 11px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.8px;margin-bottom:10px}
-    .launch-badge{display:inline-block;border:1px solid rgba(234,179,8,.5);background:rgba(234,179,8,.08);color:#fde047;padding:5px 10px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:12px}
-    .hero h1{font-size:38px;line-height:1.12;margin:0 0 14px;font-weight:900;text-shadow:0 0 20px rgba(6,182,212,.3)}
+    #cyberCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+    .wrap{position:relative;z-index:2}
+    .navbar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(1,8,12,.55);backdrop-filter:blur(3px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;text-shadow:0 1px 4px #000}
+    .shield-icon{background:var(--green);color:#000;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;box-shadow:0 0 12px var(--green)}
+    .lang-pill{border:1px solid var(--gold);background:rgba(0,0,0,.6);color:var(--gold);padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
+    .hero{padding:32px 20px 24px;background:rgba(1,8,12,.38);border-bottom:1px solid var(--border)}
+    .dev-top{display:inline-block;background:rgba(0,0,0,.65);border:1px solid var(--green);color:var(--green);padding:5px 11px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.8px;margin-bottom:10px}
+    .launch-badge{display:inline-block;border:1px solid rgba(234,179,8,.65);background:rgba(0,0,0,.6);color:#fde047;padding:5px 10px;border-radius:4px;font-size:10px;font-weight:700;letter-spacing:1px;margin-bottom:12px}
+    .hero h1{font-size:38px;line-height:1.12;margin:0 0 14px;font-weight:900;text-shadow:0 2px 10px #000}
     .hero h1 span{color:var(--cyan);display:block}
-    .hero p{color:#cbd5e1;font-size:14px;line-height:1.6;margin:0 0 22px;max-width:460px}
+    .hero p{color:#f1f5f9;font-size:14px;line-height:1.6;margin:0 0 22px;max-width:460px;text-shadow:0 1px 6px #000}
     .hero-btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-    .btn-primary{background:var(--cyan);color:#020611;border:none;padding:12px 18px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;box-shadow:0 0 15px rgba(6,182,212,.4)}
-    .btn-outline{background:rgba(15,23,42,.75);color:#fff;border:1px solid #334155;padding:12px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
-    .db-indicator{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.1)}
-    .check-circle{width:28px;height:28px;border-radius:50%;border:1.5px solid #10b981;color:#10b981;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
-    .db-indicator strong{display:block;font-size:13px;color:#f1f5f9}
-    .db-indicator small{font-size:11px;letter-spacing:.8px;color:#34d399;font-weight:700}
+    .btn-primary{background:var(--cyan);color:#000;border:none;padding:12px 18px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer;text-decoration:none;box-shadow:0 0 15px rgba(0,229,255,.5)}
+    .btn-outline{background:rgba(0,0,0,.65);color:#fff;border:1px solid var(--green);padding:12px 18px;border-radius:8px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none}
+    .db-indicator{display:flex;align-items:center;gap:12px;padding-top:14px;border-top:1px solid rgba(0,255,136,.25)}
+    .check-circle{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--green);color:var(--green);background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+    .db-indicator strong{display:block;font-size:13px;color:#fff;text-shadow:0 1px 4px #000}
+    .db-indicator small{font-size:11px;letter-spacing:.8px;color:var(--green);font-weight:800;text-shadow:0 1px 4px #000}
     .db-indicator small.warn{color:#fbbf24}
     .container{max-width:540px;margin:auto;padding:18px 16px 20px}
     .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
-    .tab-btn{background:rgba(4,9,20,.85);border:1px solid var(--border);color:var(--muted);padding:10px 4px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
-    .tab-btn.active{background:rgba(6,182,212,.2);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 10px rgba(6,182,212,.25)}
-    .card{background:var(--card);backdrop-filter:blur(6px);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-    .card h3{margin:0 0 4px;font-size:17px}
-    .sub-check{font-size:11px;color:#94a3b8;margin-bottom:14px}
-    input,select,textarea{width:100%;background:rgba(2,6,17,.9);border:1px solid #24324d;color:#fff;padding:12px;border-radius:8px;margin-bottom:12px;font-size:14px}
-    .action-btn{width:100%;background:var(--cyan);color:#020611;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:15px;cursor:pointer}
+    .tab-btn{background:rgba(0,0,0,.62);border:1px solid var(--border);color:#cbd5e1;padding:10px 4px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+    .tab-btn.active{background:rgba(0,229,255,.25);border-color:var(--cyan);color:#fff}
+    .card{background:var(--card);backdrop-filter:blur(2px);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 4px 20px rgba(0,0,0,.4)}
+    .card h3{margin:0 0 4px;font-size:17px;text-shadow:0 1px 5px #000}
+    .sub-check{font-size:11px;color:#e2e8f0;margin-bottom:14px;text-shadow:0 1px 4px #000}
+    input,select,textarea{width:100%;background:rgba(0,0,0,.65);border:1px solid rgba(0,255,136,.45);color:#fff;padding:12px;border-radius:8px;margin-bottom:12px;font-size:14px}
+    .action-btn{width:100%;background:var(--cyan);color:#000;border:none;padding:13px;border-radius:8px;font-weight:800;font-size:15px;cursor:pointer}
     .report-btn{background:#ef4444;color:#fff}
-    .result-box{margin-top:14px;padding:13px;border-radius:8px;font-size:13px;display:none;line-height:1.5}
-    .res-reported{background:rgba(239,68,68,.18);border:1px solid #ef4444;color:#fca5a5}
-    .res-suspicious{background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fcd34d}
-    .res-clean{background:rgba(6,182,212,.15);border:1px solid var(--cyan);color:#bae6fd}
-    .scam-item{background:rgba(2,6,17,.85);border:1px solid #1e2d4a;border-left:4px solid #ef4444;padding:11px 13px;border-radius:8px;margin-bottom:10px}
+    .result-box{margin-top:14px;padding:13px;border-radius:8px;font-size:13px;display:none;line-height:1.5;background:rgba(0,0,0,.78)}
+    .res-reported{border:1px solid #ef4444;color:#fca5a5}
+    .res-suspicious{border:1px solid #f59e0b;color:#fcd34d}
+    .res-clean{border:1px solid var(--cyan);color:#bae6fd}
+    .scam-item{background:rgba(0,0,0,.62);border:1px solid rgba(239,68,68,.4);border-left:4px solid #ef4444;padding:11px 13px;border-radius:8px;margin-bottom:10px}
     .scam-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#fca5a5}
-    .scam-cat{font-size:11px;background:rgba(239,68,68,.2);color:#f87171;padding:2px 7px;border-radius:4px}
-    .scam-desc{font-size:12px;color:#cbd5e1;margin-top:5px}
+    .scam-cat{font-size:11px;background:rgba(239,68,68,.28);color:#f87171;padding:2px 7px;border-radius:4px}
+    .scam-desc{font-size:12px;color:#f1f5f9;margin-top:5px}
     .gov-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
-    .gov-item{display:flex;justify-content:space-between;align-items:center;background:rgba(2,6,17,.85);border:1px solid #1e2d4a;padding:12px 14px;border-radius:8px;text-decoration:none;color:#f8fafc}
+    .gov-item{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.62);border:1px solid rgba(0,255,136,.35);padding:12px 14px;border-radius:8px;text-decoration:none;color:#fff}
     .gov-item span{font-size:13px;font-weight:700;display:block}
-    .gov-item small{font-size:11px;color:var(--muted)}
-    .gov-tag{background:rgba(16,185,129,.15);color:#34d399;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}
+    .gov-item small{font-size:11px;color:#cbd5e1}
+    .gov-tag{background:rgba(0,255,136,.2);color:var(--green);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}
     video{width:100%;border-radius:8px;border:1px solid var(--cyan);margin-top:10px;display:none}
-    footer{text-align:center;padding:22px 16px 38px;border-top:1px solid var(--border);background:rgba(2,6,17,.9);margin-top:10px}
+    footer{text-align:center;padding:22px 16px 38px;border-top:1px solid var(--border);background:rgba(0,0,0,.65);margin-top:10px}
   </style>
 </head>
 <body>
   <canvas id="cyberCanvas"></canvas>
+  <div class="wrap">
+    <nav class="navbar">
+      <div class="brand"><div class="shield-icon">S</div><span>SATARK INDIA 2.0</span></div>
+      <button class="lang-pill" onclick="toggleLang()">हिन्दी ↔ EN</button>
+    </nav>
 
-  <nav class="navbar">
-    <div class="brand"><div class="shield-icon">S</div><span>SATARK INDIA 2.0</span></div>
-    <button class="lang-pill" onclick="toggleLang()">हिन्दी ↔ EN</button>
-  </nav>
-
-  <section class="hero">
-    <div class="dev-top">⚡ CREATED BY: GSM SHERU 007</div><br/>
-    <div class="launch-badge">✦ CYBER SHIELD • 01 JANUARY 2027 ✦</div>
-    <h1 id="heroTitle">सतर्क रहें।<span>सुरक्षित रहें।</span></h1>
-    <p id="heroDesc">डिजिटल धोखाधड़ी के खिलाफ भारत की जन सुरक्षा ढाल। जांचें, समझें और संदिग्ध गतिविधि की रिपोर्ट करें।</p>
-    <div class="hero-btns">
-      <a href="#checkerBox" class="btn-primary" id="btnCheckNow">अभी जांचें ↗</a>
-      <a href="#reportBox" class="btn-outline" id="btnReportNow">स्कैम रिपोर्ट करें</a>
-    </div>
-    <div class="db-indicator">
-      <div class="check-circle">✓</div>
-      <div><strong>Honest safety checks</strong><small id="dbStatusText" class="warn">CONNECTING TO VERIFIED DATABASE...</small></div>
-    </div>
-  </section>
-
-  <div class="container">
-    <div class="card" id="checkerBox">
-      <h3 id="chkHeading">🔍 डिजिटल फ्रॉड जांचें</h3>
-      <div class="sub-check">Live Community Database + QR Camera Scan + Pattern Rules</div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('mobile',this)">📱 Mobile</button>
-        <button class="tab-btn" onclick="switchTab('upi',this)">₹ UPI ID</button>
-        <button class="tab-btn" onclick="switchTab('url',this)">🔗 URL</button>
-        <button class="tab-btn" onclick="switchTab('qr',this)">📷 QR Scan</button>
+    <section class="hero">
+      <div class="dev-top">⚡ CREATED BY: GSM SHERU 007</div><br/>
+      <div class="launch-badge">✦ CYBER SHIELD • 01 JANUARY 2027 ✦</div>
+      <h1 id="heroTitle">सतर्क रहें।<span>सुरक्षित रहें।</span></h1>
+      <p id="heroDesc">डिजिटल धोखाधड़ी के खिलाफ भारत की जन सुरक्षा ढाल। जांचें, समझें और संदिग्ध गतिविधि की रिपोर्ट करें।</p>
+      <div class="hero-btns">
+        <a href="#checkerBox" class="btn-primary" id="btnCheckNow">अभी जांचें ↗</a>
+        <a href="#reportBox" class="btn-outline" id="btnReportNow">स्कैम रिपोर्ट करें</a>
       </div>
-      <div id="textArea">
-        <input type="text" id="searchInput" placeholder="10 अंकों का मोबाइल नंबर दर्ज करें..." />
-        <button class="action-btn" onclick="runCheck()" id="runCheckBtn">जांच शुरू करें</button>
+      <div class="db-indicator">
+        <div class="check-circle">✓</div>
+        <div><strong>Honest safety checks</strong><small id="dbStatusText" class="warn">CONNECTING TO VERIFIED DATABASE...</small></div>
       </div>
-      <div id="qrArea" style="display:none">
-        <button class="action-btn" style="background:#10b981;color:#fff" onclick="startCam()">📷 कैमरा खोलकर QR स्कैन करें</button>
-        <video id="qrVideo" playsinline></video>
+    </section>
+
+    <div class="container">
+      <div class="card" id="checkerBox">
+        <h3 id="chkHeading">🔍 डिजिटल फ्रॉड जांचें</h3>
+        <div class="sub-check">Live Community Database + QR Camera Scan + Pattern Rules</div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('mobile',this)">📱 Mobile</button>
+          <button class="tab-btn" onclick="switchTab('upi',this)">₹ UPI ID</button>
+          <button class="tab-btn" onclick="switchTab('url',this)">🔗 URL</button>
+          <button class="tab-btn" onclick="switchTab('qr',this)">📷 QR Scan</button>
+        </div>
+        <div id="textArea">
+          <input type="text" id="searchInput" placeholder="10 अंकों का मोबाइल नंबर दर्ज करें..." />
+          <button class="action-btn" onclick="runCheck()" id="runCheckBtn">जांच शुरू करें</button>
+        </div>
+        <div id="qrArea" style="display:none">
+          <button class="action-btn" style="background:#10b981;color:#fff" onclick="startCam()">📷 कैमरा खोलकर QR स्कैन करें</button>
+          <video id="qrVideo" playsinline></video>
+        </div>
+        <div id="checkResult" class="result-box"></div>
       </div>
-      <div id="checkResult" class="result-box"></div>
+
+      <div class="card" id="reportBox">
+        <h3 id="repHeading">🚨 नया स्कैम रिपोर्ट करें (तुरंत लाइव होगा)</h3>
+        <p style="font-size:12px;color:#fca5a5;margin:4px 0 12px">⚠️ कभी भी अपना OTP, UPI PIN या बैंक पासवर्ड दर्ज न करें।</p>
+        <select id="repType">
+          <option value="mobile">Mobile Number</option>
+          <option value="upi">UPI ID</option>
+          <option value="url">Suspicious Website / URL</option>
+          <option value="qr">QR Code Data</option>
+        </select>
+        <input type="text" id="repValue" placeholder="संदिग्ध नंबर, UPI ID या लिंक लिखें" />
+        <input type="text" id="repCategory" placeholder="धोखाधड़ी का प्रकार (जैसे: KYC Scam, Fake Job, APK)" />
+        <textarea id="repDesc" rows="3" placeholder="घटना का विवरण लिखें..."></textarea>
+        <button class="action-btn report-btn" onclick="submitReport()" id="repSubmitBtn">रिपोर्ट सबमिट करें</button>
+        <div id="repStatusMsg" style="margin-top:10px;font-size:13px"></div>
+      </div>
+
+      <div class="card">
+        <h3>📋 हाल ही में रिपोर्ट किए गए स्कैम (<span id="totalCount">0</span>)</h3>
+        <div class="sub-check">लोगों द्वारा रिपोर्ट किए गए संदिग्ध नंबर, UPI और लिंक</div>
+        <div id="recentList">डेटा लोड हो रहा है...</div>
+      </div>
+
+      <div class="card">
+        <h3>🏛️ आधिकारिक सरकारी सहायता (Govt. Portals)</h3>
+        <div class="gov-grid">
+          <a href="tel:1930" class="gov-item"><div><span>📞 राष्ट्रीय साइबर हेल्पलाइन: 1930</span><small>24×7 तत्काल साइबर सहायता</small></div><div class="gov-tag">CALL</div></a>
+          <a href="https://cybercrime.gov.in" target="_blank" class="gov-item"><div><span>🌐 National Cyber Crime Portal</span><small>cybercrime.gov.in</small></div><div class="gov-tag">GOV ↗</div></a>
+          <a href="https://sancharsaathi.gov.in" target="_blank" class="gov-item"><div><span>🛡️ Chakshu & CEIR (संचार साथी)</span><small>संदिग्ध नंबर व खोया फ़ोन रिपोर्ट करें</small></div><div class="gov-tag">PORTAL ↗</div></a>
+        </div>
+      </div>
     </div>
 
-    <div class="card" id="reportBox">
-      <h3 id="repHeading">🚨 नया स्कैम रिपोर्ट करें (तुरंत लाइव होगा)</h3>
-      <p style="font-size:12px;color:#f87171;margin:4px 0 12px">⚠️ कभी भी अपना OTP, UPI PIN या बैंक पासवर्ड दर्ज न करें।</p>
-      <select id="repType">
-        <option value="mobile">Mobile Number</option>
-        <option value="upi">UPI ID</option>
-        <option value="url">Suspicious Website / URL</option>
-        <option value="qr">QR Code Data</option>
-      </select>
-      <input type="text" id="repValue" placeholder="संदिग्ध नंबर, UPI ID या लिंक लिखें" />
-      <input type="text" id="repCategory" placeholder="धोखाधड़ी का प्रकार (जैसे: KYC Scam, Fake Job, APK)" />
-      <textarea id="repDesc" rows="3" placeholder="घटना का विवरण लिखें..."></textarea>
-      <button class="action-btn report-btn" onclick="submitReport()" id="repSubmitBtn">रिपोर्ट सबमिट करें</button>
-      <div id="repStatusMsg" style="margin-top:10px;font-size:13px"></div>
-    </div>
-
-    <div class="card">
-      <h3>📋 हाल ही में रिपोर्ट किए गए स्कैम (<span id="totalCount">0</span>)</h3>
-      <div class="sub-check">लोगों द्वारा रिपोर्ट किए गए संदिग्ध नंबर, UPI और लिंक</div>
-      <div id="recentList">डेटा लोड हो रहा है...</div>
-    </div>
-
-    <div class="card">
-      <h3>🏛️ आधिकारिक सरकारी सहायता (Govt. Portals)</h3>
-      <div class="gov-grid">
-        <a href="tel:1930" class="gov-item"><div><span>📞 राष्ट्रीय साइबर हेल्पलाइन: 1930</span><small>24×7 तत्काल साइबर सहायता</small></div><div class="gov-tag">CALL</div></a>
-        <a href="https://cybercrime.gov.in" target="_blank" class="gov-item"><div><span>🌐 National Cyber Crime Portal</span><small>cybercrime.gov.in</small></div><div class="gov-tag">GOV ↗</div></a>
-        <a href="https://sancharsaathi.gov.in" target="_blank" class="gov-item"><div><span>🛡️ Chakshu & CEIR (संचार साथी)</span><small>संदिग्ध नंबर व खोया फ़ोन रिपोर्ट करें</small></div><div class="gov-tag">PORTAL ↗</div></a>
-      </div>
-    </div>
+    <footer>
+      <div style="color:#eab308;font-weight:800;font-size:13px;letter-spacing:1px;margin-bottom:5px">✦ DEVELOPED & DESIGNED BY: GSM SHERU 007 ✦</div>
+      <div style="font-size:11px;color:#94a3b8">SATARK INDIA 2.0 • Cyber Security Initiative • © 2027</div>
+    </footer>
   </div>
-
-  <footer>
-    <div style="color:#eab308;font-weight:800;font-size:13px;letter-spacing:1px;margin-bottom:5px">✦ DEVELOPED & DESIGNED BY: GSM SHERU 007 ✦</div>
-    <div style="font-size:11px;color:#64748b">SATARK INDIA 2.0 • Cyber Security Initiative • © 2027</div>
-  </footer>
 
 <script>
   const cv=document.getElementById("cyberCanvas"),cx=cv.getContext("2d");
+  const chars="01アイウエオカキクケコサシスセソタチツテト#$%@&*<>/{}[]";
   let W,H,stars=[],drops=[];
   function initBg(){
     W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
-    stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.4,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35}));
-    drops=Array(Math.floor(W/22)).fill(1);
+    stars=Array.from({length:65},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.5,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45}));
+    drops=Array(Math.floor(W/14)).fill(0).map(()=>Math.random()*H/14);
   }
   initBg();window.addEventListener("resize",initBg);
   setInterval(()=>{
-    cx.fillStyle="rgba(2,6,17,0.18)";cx.fillRect(0,0,W,H);
+    cx.fillStyle="rgba(0,8,5,0.08)";cx.fillRect(0,0,W,H);
     cx.fillStyle="#ffffff";
     stars.forEach(s=>{s.x=(s.x+s.vx+W)%W;s.y=(s.y+s.vy+H)%H;cx.beginPath();cx.arc(s.x,s.y,s.r,0,6.28);cx.fill();});
-    cx.fillStyle="rgba(6,182,212,0.28)";cx.font="12px monospace";
+    cx.font="bold 15px monospace";
     drops.forEach((y,i)=>{
-      cx.fillText(Math.random()>.5?"1":"0",i*22,y*18);
-      if(y*18>H&&Math.random()>.97)drops[i]=0;
+      cx.fillStyle=i%3===0?"#00e5ff":"#00ff88";
+      const ch=chars[Math.floor(Math.random()*chars.length)];
+      cx.fillText(ch,i*14,y*15);
+      if(y*15>H&&Math.random()>.975)drops[i]=0;
       drops[i]++;
     });
-  },55);
+  },40);
 
   const RTDB="https://satark-india-b1a64-default-rtdb"+".firebaseio.com";
   let tab="mobile",hi=true,allReports=[],camStream=null;
@@ -169,7 +174,7 @@
       dbT.className="";dbT.innerText="VERIFIED COMMUNITY DATABASE CONNECTED ("+allReports.length+" REPORTS)";
       document.getElementById("totalCount").innerText=allReports.length;
       const box=document.getElementById("recentList");
-      if(!allReports.length){box.innerHTML="<div style='color:#94a3b8;font-size:13px'>अभी तक कोई रिपोर्ट नहीं है—पहली रिपोर्ट ऊपर फॉर्म से जोड़ें।</div>";return;}
+      if(!allReports.length){box.innerHTML="<div style='color:#cbd5e1;font-size:13px'>अभी तक कोई रिपोर्ट नहीं है—पहली रिपोर्ट ऊपर फॉर्म से जोड़ें।</div>";return;}
       box.innerHTML=allReports.slice(0,15).map(x=>`<div class="scam-item"><div class="scam-top"><span>[${(x.type||"ID").toUpperCase()}] ${x.value}</span><span class="scam-cat">${x.category||"Scam"}</span></div><div class="scam-desc">${x.description||""}</div></div>`).join("");
     }catch(e){dbT.innerText="DB ERROR: "+e.message;}
   }
@@ -229,11 +234,11 @@
     const type=document.getElementById("repType").value,value=norm(type,document.getElementById("repValue").value),category=document.getElementById("repCategory").value.trim(),description=document.getElementById("repDesc").value.trim(),msg=document.getElementById("repStatusMsg");
     if(!value||value.length<4||!category||!description)return alert("सभी फ़ील्ड सही से भरें!");
     if(/otp|pin|password|cvv/i.test(description))return alert("OTP, PIN या पासवर्ड न लिखें!");
-    msg.style.color="#38bdf8";msg.innerText="डेटाबेस में सेव हो रहा है...";
+    msg.style.color="#00e5ff";msg.innerText="डेटाबेस में सेव हो रहा है...";
     try{
       const r=await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,value,category,description,status:"approved",createdAt:new Date().toISOString()})});
       if(!r.ok)throw new Error("Save failed");
-      msg.style.color="#34d399";msg.innerText="✅ रिपोर्ट सेव होकर लाइव हो गई है! अब कोई भी इसे सर्च कर सकता है।";
+      msg.style.color="#00ff88";msg.innerText="✅ रिपोर्ट सेव होकर लाइव हो गई है! अब कोई भी इसे सर्च कर सकता है।";
       document.getElementById("repValue").value="";document.getElementById("repCategory").value="";document.getElementById("repDesc").value="";
       loadAll();
     }catch(e){msg.style.color="#f87171";msg.innerText="❌ सेव नहीं हुआ: "+e.message;}
