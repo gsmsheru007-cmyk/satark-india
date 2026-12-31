@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SATARK INDIA 2.0 - सतर्क रहें। सुरक्षित रहें।</title>
-  <script src="https://unpkg.com"></script>
   <style>
     :root {
       --bg: #040914;
@@ -197,17 +196,12 @@
         <button class="tab-btn active" onclick="switchTab('mobile', this)">📱 Mobile</button>
         <button class="tab-btn" onclick="switchTab('upi', this)">₹ UPI ID</button>
         <button class="tab-btn" onclick="switchTab('url', this)">🔗 URL</button>
-        <button class="tab-btn" onclick="switchTab('qr', this)">📷 QR Scan</button>
+        <button class="tab-btn" onclick="switchTab('qr', this)">📷 QR Data</button>
       </div>
 
       <div id="textCheckerArea">
         <input type="text" id="searchInput" placeholder="10 अंकों का मोबाइल नंबर दर्ज करें..." />
         <button class="action-btn" onclick="runCheck()" id="runCheckBtn">जांच शुरू करें</button>
-      </div>
-
-      <div id="qrCheckerArea" style="display:none;">
-        <button class="action-btn" style="background:#10b981;" onclick="startQR()">📷 कैमरा से QR कोड स्कैन करें</button>
-        <div id="qrReader" style="margin-top:10px;"></div>
       </div>
 
       <div id="checkResult" class="result-box"></div>
@@ -266,35 +260,34 @@
 
   </div>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://gstatic.com";
-  import { getFirestore, collection, addDoc, query, where, getDocs, doc, updateDoc, deleteDoc, serverTimestamp } from "https://gstatic.com";
+<script>
+  const PROJECT_ID = "satark-india-b1a64";
+  const API_KEY = "AIzaSyBVU2ICHlLxj06poQOgX-Qvnqy9eiCl7-o";
+  const FS_BASE = ["https://", "googleapis.com", "/v1/projects/", PROJECT_ID, "/databases/(default)/documents"].join("");
+  const AUTH_BASE = ["https://", "googleapis.com", "/v1/accounts:signInWithPassword?key=", API_KEY].join("");
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBVU2ICHlLxj06poQOgX-Qvnqy9eiCl7-o",
-    authDomain: "firebaseapp.com",
-    projectId: "satark-india-b1a64",
-    storageBucket: "satark-india-b1a64.firebasestorage.app",
-    messagingSenderId: "353900211835",
-    appId: "1:353900211835:web:a056fa5a0b94daec43fcde"
-  };
-
-  let db, auth;
   let currentTab = "mobile";
   let isHindi = true;
+  let adminToken = localStorage.getItem("satark_admin_token") || "";
   const dbText = document.getElementById("dbStatusText");
 
-  try {
-    const app = initializeApp(firebaseConfig);
-    db = getFirestore(app);
-    auth = getAuth(app);
-    dbText.className = "";
-    dbText.innerText = "VERIFIED COMMUNITY DATABASE CONNECTED";
-  } catch (err) {
-    dbText.className = "warn";
-    dbText.innerText = "DATABASE CONNECTION ERROR";
+  async function testConnection() {
+    try {
+      const res = await fetch(FS_BASE + "/reports?pageSize=1&key=" + API_KEY);
+      if (res.ok) {
+        dbText.className = "";
+        dbText.innerText = "VERIFIED COMMUNITY DATABASE CONNECTED";
+      } else {
+        const errData = await res.json();
+        dbText.className = "warn";
+        dbText.innerText = "DB STATUS: " + (errData.error?.message || "CHECK FIRESTORE RULES");
+      }
+    } catch (e) {
+      dbText.className = "warn";
+      dbText.innerText = "NETWORK ERROR";
+    }
   }
+  testConnection();
 
   window.toggleLang = () => {
     isHindi = !isHindi;
@@ -315,26 +308,22 @@
     currentTab = tab;
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    const res = document.getElementById("checkResult");
-    res.style.display = "none";
-
-    if (tab === "qr") {
-      document.getElementById("textCheckerArea").style.display = "none";
-      document.getElementById("qrCheckerArea").style.display = "block";
-    } else {
-      document.getElementById("textCheckerArea").style.display = "block";
-      document.getElementById("qrCheckerArea").style.display = "none";
-      const inp = document.getElementById("searchInput");
-      inp.value = "";
-      if (tab === "mobile") inp.placeholder = "10 अंकों का मोबाइल नंबर दर्ज करें...";
-      if (tab === "upi") inp.placeholder = "UPI ID दर्ज करें (जैसे: fraud@okaxis)...";
-      if (tab === "url") inp.placeholder = "संदिग्ध लिंक दर्ज करें (https://...)";
-    }
+    document.getElementById("checkResult").style.display = "none";
+    const inp = document.getElementById("searchInput");
+    inp.value = "";
+    if (tab === "mobile") inp.placeholder = "10 अंकों का मोबाइल नंबर दर्ज करें...";
+    if (tab === "upi") inp.placeholder = "UPI ID दर्ज करें (जैसे: fraud@okaxis)...";
+    if (tab === "url") inp.placeholder = "संदिग्ध लिंक दर्ज करें (https://...)";
+    if (tab === "qr") inp.placeholder = "QR कोड का UPI या टेक्स्ट डेटा पेस्ट करें...";
   };
 
   function normalize(type, raw) {
     let v = raw.trim().toLowerCase();
     if (type === "mobile") v = v.replace(/^\+91/, "").replace(/[\s-]/g, "");
+    if (type === "qr" && v.startsWith("upi://")) {
+      const m = v.match(/pa=([^&]+)/);
+      if (m) v = m[1];
+    }
     return v;
   }
 
@@ -348,24 +337,36 @@
     res.innerText = "सेंट्रल कम्युनिटी डेटाबेस में जांच हो रही है...";
 
     try {
-      const q = query(
-        collection(db, "reports"),
-        where("type", "==", currentTab),
-        where("value", "==", val),
-        where("status", "==", "approved")
-      );
-      const snap = await getDocs(q);
-      const count = snap.size;
+      const r = await fetch(FS_BASE + ":runQuery?key=" + API_KEY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          structuredQuery: {
+            from: [{ collectionId: "reports" }],
+            where: {
+              compositeFilter: {
+                op: "AND",
+                filters: [
+                  { fieldFilter: { field: { fieldPath: "value" }, op: "EQUAL", value: { stringValue: val } } },
+                  { fieldFilter: { field: { fieldPath: "status" }, op: "EQUAL", value: { stringValue: "approved" } } }
+                ]
+              }
+            }
+          }
+        })
+      });
+      const rows = await r.json();
+      const matched = rows.filter(x => x.document);
 
-      if (count > 0) {
+      if (matched.length > 0) {
         let list = "";
-        snap.forEach(d => {
-          const item = d.data();
-          list += `<br>• <b>${item.category}:</b> ${item.description}`;
+        matched.forEach(m => {
+          const f = m.document.fields;
+          list += `<br>• <b>${f.category?.stringValue || "Scam"}:</b> ${f.description?.stringValue || ""}`;
         });
-        const high = count >= 2;
+        const high = matched.length >= 2;
         res.className = high ? "result-box res-reported" : "result-box res-suspicious";
-        res.innerHTML = `<b>⚠️ RISK STATUS: ${high ? 'REPORTED' : 'SUSPICIOUS'} (${count} Approved Reports)</b>${list}`;
+        res.innerHTML = `<b>⚠️ RISK STATUS: ${high ? 'REPORTED' : 'SUSPICIOUS'} (${matched.length} Approved Reports)</b>${list}`;
       } else {
         if (currentTab === "url" && (val.startsWith("http://") || val.endsWith(".apk") || /\d+\.\d+\.\d+\.\d+/.test(val))) {
           res.className = "result-box res-suspicious";
@@ -378,30 +379,6 @@
     } catch (e) {
       res.innerText = "त्रुटि: " + e.message;
     }
-  };
-
-  window.startQR = async () => {
-    const res = document.getElementById("checkResult");
-    const qr = new Html5Qrcode("qrReader");
-    qr.start({ facingMode: "environment" }, { fps: 10, qrbox: 220 }, async (text) => {
-      qr.stop();
-      res.style.display = "block";
-      res.className = "result-box res-clean";
-      let extracted = text.trim().toLowerCase();
-      if (extracted.startsWith("upi://")) {
-        const m = extracted.match(/pa=([^&]+)/);
-        if (m) extracted = m[1];
-      }
-      res.innerHTML = `<b>स्कैन डेटा:</b> ${extracted}<br>डेटाबेस में जांच हो रही है...`;
-      const q = query(collection(db, "reports"), where("value", "==", extracted), where("status", "==", "approved"));
-      const snap = await getDocs(q);
-      if (!snap.empty) {
-        res.className = "result-box res-reported";
-        res.innerHTML = `<b>⚠️ RISK STATUS: REPORTED (${snap.size} Reports)</b><br>स्कैन डेटा: ${extracted}<br>सावधान! इस QR से जुड़े खाते पर फ्रॉड की रिपोर्ट दर्ज है।`;
-      } else {
-        res.innerHTML = `<b>ℹ️ RISK STATUS: NO REPORTS FOUND</b><br>स्कैन डेटा: ${extracted}<br>डेटाबेस में कोई रिपोर्ट नहीं मिली, पेमेंट से पहले नाम ज़रूर जांचें।`;
-      }
-    }).catch(err => alert("कैमरा एक्सेस नहीं मिला: " + err));
   };
 
   window.submitReport = async () => {
@@ -422,14 +399,46 @@
     msg.innerText = "डेटाबेस में सेव हो रहा है...";
 
     try {
-      await addDoc(collection(db, "reports"), {
-        type, value, category, description,
-        status: "pending",
-        createdAt: serverTimestamp()
+      const r = await fetch(FS_BASE + "/reports?key=" + API_KEY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: {
+            type: { stringValue: type },
+            value: { stringValue: value },
+            category: { stringValue: category },
+            description: { stringValue: description },
+            status: { stringValue: "pending" },
+            createdAt: { timestampValue: new Date().toISOString() }
+          }
+        })
       });
+      if (!r.ok) {
+        const err = await r.json();
+        throw new Error(err.error?.message || "Save failed");
+      }
       msg.style.color = "#34d399";
       msg.innerText = "✅ आपकी रिपोर्ट सेव हो गई है! एडमिन अप्रूवल के बाद यह पब्लिक दिखेगी।";
       document.getElementById("repValue").value = "";
       document.getElementById("repCategory").value = "";
       document.getElementById("repDesc").value = "";
-    } catch (e
+    } catch (e) {
+      msg.style.color = "#f87171";
+      msg.innerText = "❌ सेव नहीं हुआ: " + e.message;
+    }
+  };
+
+  window.toggleAdmin = () => {
+    const ab = document.getElementById("adminBox");
+    const mc = document.getElementById("mainContent");
+    const show = ab.style.display === "none";
+    ab.style.display = show ? "block" : "none";
+    mc.style.display = show ? "none" : "block";
+    if (show && adminToken) {
+      document.getElementById("loginDiv").style.display = "none";
+      document.getElementById("panelDiv").style.display = "block";
+      loadPending();
+    }
+  };
+
+  window.adminLogin = a
