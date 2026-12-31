@@ -1,147 +1,16 @@
-<script>
-  const RTDB="https://satark-india-b1a64-default-rtdb"+".firebaseio.com";
-  let tab="mobile",hi=true,allReports=[],camStream=null;
-  const dbT=document.getElementById("dbStatusText");
+Upgrade SATARK INDIA 2.0 into a real community-powered fraud checking platform.
 
-  const norm=(t,s)=>{let v=(s||"").trim().toLowerCase();if(t==="mobile")v=v.replace(/^\+91/,"").replace(/[\s-]/g,"");if(v.startsWith("upi://")){const m=v.match(/pa=([^&]+)/);if(m)v=decodeURIComponent(m[1]);}return v;};
+IMPORTANT FUNCTIONAL REQUIREMENTS:
 
-  window.shareSite=()=>{
-    const txt="SATARK INDIA 2.0 (By GSM SHERU 007) - "+window.location.href;
-    if(navigator.share)navigator.share({title:"SATARK INDIA 2.0",text:txt});
-    else{navigator.clipboard?.writeText(txt);alert("लिंक कॉपी हो गया! अब WhatsApp में पेस्ट करें।");}
-  };
+1. Users can check mobile numbers, UPI IDs, QR codes and suspicious URLs.
+2. Search all approved scam reports in the central database.
+3. If matching approved reports exist, show reported scam warnings and report counts.
+4. If no matching reports exist, show "No reports found" instead of claiming the number is safe.
+5. Add a proper risk status system: Reported, Suspicious, No Reports Found.
+6. Admin must review and approve reports before they become public.
+7. Every user submission must be saved in a persistent shared database.
+8. Fix the existing report submission error.
+9. Never ask users to enter or share OTPs.
+10. Do not generate fake fraud detection results. Clearly identify which security checks are actually connected.
 
-  async function loadAll(){
-    try{
-      const r=await fetch(RTDB+"/reports.json");if(!r.ok)throw new Error(r.status);
-      const data=await r.json()||{};
-      allReports=Object.values(data).filter(x=>x&&x.value).reverse();
-      dbT.className="";dbT.innerText="VERIFIED DATABASE CONNECTED ("+allReports.length+" REPORTS)";
-      document.getElementById("totalCount").innerText=allReports.length;
-      const box=document.getElementById("recentList");
-      if(!allReports.length){box.innerHTML="<div style='color:#cbd5e1;font-size:13px'>अभी तक कोई रिपोर्ट नहीं है—पहली रिपोर्ट ऊपर फॉर्म से जोड़ें।</div>";return;}
-      box.innerHTML=allReports.slice(0,15).map(x=>`<div class="scam-item"><div class="scam-top"><span>[${(x.type||"ID").toUpperCase()}] ${x.value}</span><span class="scam-cat">${x.category||"Scam"}</span></div><div class="scam-desc">${x.description||""}</div></div>`).join("");
-    }catch(e){dbT.innerText="DB ERROR: "+e.message;}
-  }
-  loadAll();
-
-  window.toggleLang=()=>{
-    hi=!hi;
-    document.getElementById("heroTitle").innerHTML=hi?"सतर्क रहें।<span>सुरक्षित रहें।</span>":"Stay Alert.<span>Stay Safe.</span>";
-    document.getElementById("heroDesc").innerText=hi?"डिजिटल धोखाधड़ी के खिलाफ भारत की स्मार्ट सुरक्षा ढाल। नंबर, UPI, लिंक, QR कोड और संदिग्ध SMS की तुरंत जांच करें।":"India's smart safety shield against digital fraud. Instantly verify numbers, UPI, links, QR codes, and suspicious SMS.";
-    document.getElementById("btnCheckNow").innerText=hi?"स्मार्ट जांच ↗":"Smart Scan ↗";
-    document.getElementById("btnReportNow").innerText=hi?"स्कैम रिपोर्ट करें":"Report Scam";
-    document.getElementById("chkHeading").innerText=hi?"🔍 5-इन-1 स्मार्ट फ्रॉड चेकर":"🔍 5-in-1 Smart Fraud Checker";
-    document.getElementById("runCheckBtn").innerText=hi?"स्मार्ट जांच शुरू करें":"Run Smart Scan";
-    document.getElementById("repHeading").innerText=hi?"🚨 नया स्कैम रिपोर्ट करें (तुरंत लाइव होगा)":"🚨 Report a New Scam (Live Instantly)";
-    document.getElementById("repSubmitBtn").innerText=hi?"रिपोर्ट सबमिट करें":"Submit Report";
-  };
-
-  function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}document.getElementById("qrVideo").style.display="none";}
-  window.switchTab=(t,b)=>{
-    tab=t;stopCam();document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");
-    document.getElementById("checkResult").style.display="none";
-    document.getElementById("textArea").style.display=t==="qr"?"none":"block";
-    document.getElementById("qrArea").style.display=t==="qr"?"block":"none";
-    const i=document.getElementById("searchInput");i.value="";
-    const ph={mobile:"10 अंकों का मोबाइल नंबर दर्ज करें...",upi:"UPI ID दर्ज करें (जैसे: fraud@okaxis)...",url:"संदिग्ध लिंक दर्ज करें (https://...)",sms:"आया हुआ संदिग्ध SMS या WhatsApp मैसेज पेस्ट करें..."};
-    i.placeholder=ph[t]||"";
-  };
-
-  function smartAnalyze(raw,type){
-    const res=document.getElementById("checkResult");res.style.display="block";
-    const clean=norm(type,raw);
-    const m=allReports.filter(x=>x.value===clean||clean.includes(x.value));
-
-    if(m.length>0){
-      const list=m.map(x=>`<br>• <b>${x.category||"Scam"}:</b> ${x.description||""}`).join("");
-      res.className="result-box res-reported";
-      res.innerHTML=`<span class="badge" style="background:#ef4444;color:#fff">🚨 HIGH RISK: REPORTED FRAUD (${m.length})</span><br><b>पहचान:</b> ${clean}${list}<br><br><b>सलाह:</b> इस पर बिल्कुल भी पैसा न भेजें और तुरंत <b>1930</b> पर कॉल करें।`;
-      return;
-    }
-
-    if(type==="sms"){
-      const hits=["kyc","block","electricity","disconnect","lottery","winner","arrest","cbi","police","customs","apk","refund","otp","pan card","aadhaar"].filter(k=>clean.includes(k));
-      if(hits.length>0){
-        res.className="result-box res-reported";
-        res.innerHTML=`<span class="badge" style="background:#ef4444;color:#fff">⚠️ HIGH SCAM PROBABILITY (${hits.length} Red Flags)</span><br><b>पकड़े गए संदिग्ध शब्द:</b> ${hits.join(", ").toUpperCase()}<br><br><b>चेतावनी:</b> बैंक, बिजली विभाग या पुलिस कभी भी SMS/WhatsApp पर लिंक भेजकर KYC या "डिजिटल अरेस्ट" नहीं करती।`;
-      }else{
-        res.className="result-box res-clean";
-        res.innerHTML=`<span class="badge" style="background:#06b6d4;color:#000">💬 SMS ANALYSIS COMPLETE</span><br>इसमें कोई सामान्य फ्रॉड कीवर्ड नहीं मिला, फिर भी अनजान व्यक्ति को OTP न दें।`;
-      }
-      return;
-    }
-
-    if(raw.toLowerCase().startsWith("upi://")||type==="qr"||type==="upi"){
-      const pa=(raw.match(/pa=([^&]+)/i)||[])[1]||clean;
-      const pn=decodeURIComponent((raw.match(/pn=([^&]+)/i)||[])[1]||"अज्ञात (Unknown)").replace(/\+/g," ");
-      const am=(raw.match(/am=([^&]+)/i)||[])[1]||"तय नहीं (Open Amount)";
-      const isMerch=/mc=\d+/.test(raw);
-      res.className="result-box res-suspicious";
-      res.innerHTML=`<span class="badge" style="background:#f59e0b;color:#000">🔍 SMART QR / UPI REPORT</span><br>• <b>UPI ID:</b> ${decodeURIComponent(pa)}<br>• <b>खाताधारक नाम:</b> ${pn}<br>• <b>राशि:</b> ₹${am}<br>• <b>प्रकार:</b> ${isMerch?"वेरिफाइड मर्चेंट (दुकानदार)":"व्यक्तिगत खाता (Personal Account)"}<br><br><b>⚠️ सुरक्षा निर्देश:</b> डेटाबेस में अभी इसकी रिपोर्ट नहीं है। पैसे पाने के लिए कभी UPI PIN नहीं डाला जाता।`;
-      return;
-    }
-
-    if(type==="url"||clean.startsWith("http")){
-      if(clean.includes(".gov.in")||clean.includes(".nic.in")){
-        res.className="result-box res-gov";res.innerHTML=`<span class="badge" style="background:#10b981;color:#000">✅ OFFICIAL GOVT. DOMAIN</span><br>यह भारत सरकार का आधिकारिक डोमेन (<b>.gov.in / .nic.in</b>) है।`;
-      }else if(clean.endsWith(".apk")||clean.startsWith("http://")||/\.(xyz|top|tk|ml|ga|cf|club|vip)/.test(clean)||/\d+\.\d+\.\d+\.\d+/.test(clean)){
-        res.className="result-box res-suspicious";res.innerHTML=`<span class="badge" style="background:#ef4444;color:#fff">⚠️ DANGEROUS LINK PATTERN</span><br>यह लिंक असुरक्षित (<b>APK ऐप / बिना HTTPS / संदिग्ध डोमेन</b>) है। इसे खोलने से फ़ोन हैक हो सकता है।`;
-      }else{
-        res.className="result-box res-clean";res.innerHTML=`<span class="badge" style="background:#06b6d4;color:#000">ℹ️ URL SCAN COMPLETE</span><br><b>लिंक:</b> ${clean}<br>डेटाबेस में रिपोर्ट नहीं है, लेकिन अनजान साइट पर OTP न डालें।`;
-      }
-      return;
-    }
-
-    const validMob=/^[6-9]\d{9}$/.test(clean);
-    res.className="result-box res-clean";
-    res.innerHTML=`<span class="badge" style="background:#06b6d4;color:#000">📱 MOBILE INTELLIGENCE REPORT</span><br>• <b>नंबर:</b> ${clean} (${validMob?"वैध भारतीय प्रारूप":"अमान्य/अंतर्राष्ट्रीय प्रारूप"})<br>• <b>डेटाबेस स्थिति:</b> 0 रिपोर्ट दर्ज<br><br><b>🛡️ सलाह:</b> यदि इस नंबर से वीडियो कॉल ब्लैकमेलिंग या पुलिस/बैंक बनकर धमकी दी जा रही है, तो तुरंत कॉल काटें और नीचे रिपोर्ट करें।`;
-  }
-
-  window.runCheck=()=>{const raw=document.getElementById("searchInput").value.trim();if(!raw)return alert("कृपया पहले जानकारी दर्ज करें!");smartAnalyze(raw,tab);};
-
-  window.startCam=async()=>{
-    const vid=document.getElementById("qrVideo");
-    if(!("BarcodeDetector" in window))return alert("आपके ब्राउज़र में सीधा QR स्कैनर उपलब्ध नहीं है, कृपया UPI ID या लिंक पेस्ट करके जांचें।");
-    try{
-      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
-      vid.srcObject=camStream;vid.style.display="block";await vid.play();
-      const det=new BarcodeDetector({formats:["qr_code"]});
-      const scan=async()=>{if(!camStream)return;const codes=await det.detect(vid);if(codes.length>0){const raw=codes[0].rawValue;stopCam();smartAnalyze(raw,"qr");return;}requestAnimationFrame(scan);};
-      scan();
-    }catch(e){alert("कैमरा अनुमति नहीं मिली: "+e.message);}
-  };
-
-  window.submitReport=async()=>{
-    const type=document.getElementById("repType").value,value=norm(type,document.getElementById("repValue").value),category=document.getElementById("repCategory").value.trim(),description=document.getElementById("repDesc").value.trim(),msg=document.getElementById("repStatusMsg");
-    if(!value||value.length<4||!category||!description)return alert("सभी फ़ील्ड सही से भरें!");
-    if(/otp|pin|password|cvv/i.test(description))return alert("OTP, PIN या पासवर्ड न लिखें!");
-    msg.style.color="#06b6d4";msg.innerText="डेटाबेस में सेव हो रहा है...";
-    try{
-      const r=await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type,value,category,description,status:"approved",createdAt:new Date().toISOString()})});
-      if(!r.ok)throw new Error("Save failed");
-      msg.style.color="#10b981";msg.innerText="✅ रिपोर्ट सेव होकर लाइव हो गई है! अब कोई भी इसे सर्च कर सकता है।";
-      document.getElementById("repValue").value="";document.getElementById("repCategory").value="";document.getElementById("repDesc").value="";
-      loadAll();
-    }catch(e){msg.style.color="#f87171";msg.innerText="❌ सेव नहीं हुआ: "+e.message;}
-  };
-
-  const qs=[
-    {q:"1. क्या पैसे प्राप्त करने (Receive Money) के लिए UPI PIN डालना पड़ता है?",o:["हाँ, हमेशा","नहीं, कभी नहीं"],a:1},
-    {q:"2. WhatsApp पर पुलिस की वर्दी में वीडियो कॉल करके 'Digital Arrest' की धमकी आए तो क्या करें?",o:["तुरंत पैसे भेजें","कॉल काटकर 1930 पर रिपोर्ट करें"],a:1},
-    {q:"3. अनजान नंबर से आई .apk फ़ाइल (जैसे RTO Challan.apk) डाउनलोड करने से क्या होता है?",o:["फ़ोन हैक और बैंक खाता खाली हो सकता है","कुछ नहीं होता"],a:0}
-  ];
-  let qi=0,sc=0;
-  function renderQ(){
-    const b=document.getElementById("quizBox");
-    if(qi>=qs.length){
-      b.innerHTML=`<div style="text-align:center;padding:10px"><div style="color:#eab308;font-weight:900;font-size:15px">🏆 आपका स्कोर: ${sc}/${qs.length}</div><p style="font-size:12px;color:#cbd5e1">${sc===3?"शाबाश! आप एक सतर्क साइबर योद्धा हैं।":"सावधान रहें! ठगों की चाल से बचने के लिए नियमों को याद रखें।"}</p><button class="action-btn" onclick="qi=0;sc=0;renderQ()">दोबारा टेस्ट दें</button></div>`;
-      return;
-    }
-    b.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:10px">${qs[qi].q}</div>`+qs[qi].o.map((x,i)=>`<button class="q-opt" onclick="ansQ(${i})">${x}</button>`).join("");
-  }
-  window.ansQ=(i)=>{if(i===qs[qi].a)sc++;qi++;renderQ();};
-  renderQ();
-</script>
-</body>
-</html>
+Make every checker functional and test the complete system.
