@@ -167,12 +167,13 @@
   const dbT=document.getElementById("dbStatusText");
 
   const norm=(t,s)=>{let v=(s||"").trim().toLowerCase();if(t==="mobile")v=v.replace(/^\+91/,"").replace(/[\s-]/g,"");if(v.startsWith("upi://")){const m=v.match(/pa=([^&]+)/);if(m)v=decodeURIComponent(m[1]);}return v;};
-
-  window.shareSite=()=>{
-    const txt="🛡️ *SATARK INDIA 2.0* (Created by GSM SHERU 007)\nकिसी भी अनजान नंबर, UPI ID, QR कोड या संदिग्ध लिंक पर पेमेंट करने से पहले यहाँ फ्री जांच करें और ठगों की रिपोर्ट करें:\n"+window.location.href;
-    if(navigator.share)navigator.share({title:"SATARK INDIA 2.0",text:txt});
-    else window.open("https://wa.me"+encodeURIComponent(txt),"_blank");
-  };
+window.shareSite=()=>{
+  const txt="SATARK INDIA 2.0 (By GSM SHERU 007) - "+window.location.href;
+  if(navigator.share)navigator.share({title:"SATARK INDIA 2.0",text:txt});
+  else{navigator.clipboard?.writeText(txt);alert("लिंक कॉपी हो गया! अब WhatsApp में पेस्ट करें।");}
+};
+  
+  
 
   async function loadAll(){
     try{
