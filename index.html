@@ -137,11 +137,13 @@
 
 <script>
   const KEY="AIzaSyBVU2ICHlLxj06poQOgX-Qvnqy9eiCl7-o";
-  const RTDB="https://satark-india-b1a64-default-rtdb"+".asia-southeast1.firebasedatabase.app";
   const AUTH="https://identitytoolkit"+"about:sanitized"+KEY;
+  const RTDB="https://satark-india-b1a64-default-rtdb"+".firebaseio.com";
+  
   let tab="mobile",hi=true,tok=localStorage.getItem("satark_tok")||"";
   const dbT=document.getElementById("dbStatusText");
 
+  
   fetch(RTDB+"/reports.json?shallow=true").then(r=>{
     if(r.ok){dbT.className="";dbT.innerText="VERIFIED COMMUNITY DATABASE CONNECTED";}
     else{dbT.innerText="DB ERROR: "+r.status;}
