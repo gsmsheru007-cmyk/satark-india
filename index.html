@@ -5,23 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>SATARK INDIA 2.0 - GSM SHERU 007</title>
   <style>
-    :root{--bg:#040914;--card:#0a1326;--border:#1e3a5f;--cyan:#06b6d4;--gold:#eab308;--green:#10b981;--text:#f8fafc;--muted:#94a3b8}
+    :root{--bg:#020611;--card:rgba(8,16,34,.84);--border:#1e3a5f;--cyan:#06b6d4;--gold:#eab308;--green:#10b981;--text:#f8fafc;--muted:#94a3b8}
     *{box-sizing:border-box}
-    body{background:radial-gradient(circle at 50% 0%,#0d2247 0%,#040914 60%);color:var(--text);font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0;overflow-x:hidden}
-    .navbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(4,9,20,.95);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+    body{background:#020611;color:var(--text);font-family:system-ui,-apple-system,sans-serif;margin:0;padding:0;overflow-x:hidden;position:relative}
+    #cyberCanvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-2;pointer-events:none}
+    .cyber-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(6,182,212,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.07) 1px,transparent 1px);background-size:32px 32px;mask-image:radial-gradient(circle at 50% 35%,#000 55%,transparent 95%)}
+    .radar-ring{position:fixed;top:140px;left:50%;width:340px;height:340px;margin-left:-170px;border-radius:50%;border:1px solid rgba(6,182,212,.22);z-index:-1;pointer-events:none;animation:pulseRadar 4s linear infinite}
+    .radar-sweep{position:fixed;top:140px;left:50%;width:340px;height:340px;margin-left:-170px;border-radius:50%;background:conic-gradient(from 0deg,rgba(6,182,212,.25),transparent 55%);z-index:-1;pointer-events:none;animation:spinRadar 6s linear infinite}
+    @keyframes spinRadar{100%{transform:rotate(360deg)}}
+    @keyframes pulseRadar{0%{transform:scale(.85);opacity:.6}100%{transform:scale(1.45);opacity:0}}
+    .navbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:rgba(2,6,17,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
     .brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:15px}
     .nav-r{display:flex;gap:8px;align-items:center}
     .share-pill{background:rgba(16,185,129,.16);border:1px solid var(--green);color:#6ee7b7;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer}
     .lang-pill{border:1px solid var(--gold);background:rgba(234,179,8,.14);color:var(--gold);padding:5px 10px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer}
-    .hero{padding:26px 18px 22px;text-align:center;border-bottom:1px solid var(--border);background:radial-gradient(circle at 50% 25%,rgba(6,182,212,.16) 0%,transparent 65%)}
-    .hero-logo{width:74px;height:74px;margin:0 auto 10px;filter:drop-shadow(0 0 14px rgba(6,182,212,.45))}
-    .dev-top{display:inline-block;background:rgba(234,179,8,.14);border:1px solid var(--gold);color:#fde047;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:10px}
-    .hero h1{font-size:34px;line-height:1.15;margin:0 0 10px;font-weight:900}
+    .hero{padding:26px 18px 22px;text-align:center;border-bottom:1px solid var(--border);background:radial-gradient(circle at 50% 25%,rgba(6,182,212,.14) 0%,transparent 70%)}
+    .dev-top{display:inline-block;background:rgba(234,179,8,.16);border:1px solid var(--gold);color:#fde047;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.6px;margin-bottom:10px}
+    .hero h1{font-size:34px;line-height:1.15;margin:0 0 10px;font-weight:900;text-shadow:0 0 18px rgba(6,182,212,.35)}
     .hero h1 span{color:var(--cyan);display:block}
     .hero p{color:#cbd5e1;font-size:14px;line-height:1.5;margin:0 auto 18px;max-width:440px}
     .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:18px}
     .btn-primary{background:var(--cyan);color:#040914;border:none;padding:11px 16px;border-radius:8px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none}
-    .btn-outline{background:#0f172a;color:#fff;border:1px solid var(--gold);padding:11px 16px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none}
+    .btn-outline{background:rgba(15,23,42,.85);color:#fff;border:1px solid var(--gold);padding:11px 16px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;text-decoration:none}
     .db-indicator{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1);text-align:left}
     .check-circle{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--green);color:var(--green);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
     .db-indicator strong{display:block;font-size:12px;color:#fff}
@@ -29,35 +34,40 @@
     .db-indicator small.warn{color:#fbbf24}
     .container{max-width:540px;margin:auto;padding:16px 15px 20px}
     .tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:14px}
-    .tab-btn{background:#060d1c;border:1px solid var(--border);color:#94a3b8;padding:9px 2px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
-    .tab-btn.active{background:rgba(6,182,212,.22);border-color:var(--cyan);color:#fff}
-    .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+    .tab-btn{background:rgba(6,13,28,.9);border:1px solid var(--border);color:#94a3b8;padding:9px 2px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}
+    .tab-btn.active{background:rgba(6,182,212,.25);border-color:var(--cyan);color:#fff}
+    .card{background:var(--card);backdrop-filter:blur(7px);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
     .card h3{margin:0 0 4px;font-size:17px}
     .sub-check{font-size:11px;color:#94a3b8;margin-bottom:12px}
-    input,select,textarea{width:100%;background:#040914;border:1px solid #264673;color:#fff;padding:11px;border-radius:8px;margin-bottom:11px;font-size:14px}
+    input,select,textarea{width:100%;background:rgba(4,9,20,.9);border:1px solid #264673;color:#fff;padding:11px;border-radius:8px;margin-bottom:11px;font-size:14px}
     .action-btn{width:100%;background:var(--cyan);color:#040914;border:none;padding:12px;border-radius:8px;font-weight:800;font-size:14px;cursor:pointer}
     .report-btn{background:#ef4444;color:#fff}
     .result-box{margin-top:12px;padding:13px;border-radius:10px;font-size:13px;display:none;line-height:1.55;background:#040914}
-    .res-reported{border:1.5px solid #ef4444;background:rgba(239,68,68,.12);color:#fecaca}
-    .res-suspicious{border:1.5px solid #f59e0b;background:rgba(245,158,11,.12);color:#fde68a}
-    .res-clean{border:1.5px solid var(--cyan);background:rgba(6,182,212,.1);color:#e0f2fe}
-    .res-gov{border:1.5px solid var(--green);background:rgba(16,185,129,.12);color:#a7f3d0}
+    .res-reported{border:1.5px solid #ef4444;background:rgba(239,68,68,.15);color:#fecaca}
+    .res-suspicious{border:1.5px solid #f59e0b;background:rgba(245,158,11,.15);color:#fde68a}
+    .res-clean{border:1.5px solid var(--cyan);background:rgba(6,182,212,.14);color:#e0f2fe}
+    .res-gov{border:1.5px solid var(--green);background:rgba(16,185,129,.15);color:#a7f3d0}
     .badge{display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:800;margin-bottom:6px}
-    .scam-item{background:#040914;border:1px solid #1e3a5f;border-left:4px solid #ef4444;padding:10px 12px;border-radius:8px;margin-bottom:9px}
+    .scam-item{background:rgba(4,9,20,.92);border:1px solid #1e3a5f;border-left:4px solid #ef4444;padding:10px 12px;border-radius:8px;margin-bottom:9px}
     .scam-top{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#fca5a5}
     .scam-cat{font-size:11px;background:rgba(239,68,68,.22);color:#f87171;padding:2px 7px;border-radius:4px}
     .scam-desc{font-size:12px;color:#cbd5e1;margin-top:4px}
     .gov-grid{display:grid;grid-template-columns:1fr;gap:9px;margin-top:10px}
-    .gov-item{display:flex;justify-content:space-between;align-items:center;background:#040914;border:1px solid #1e3a5f;padding:11px 13px;border-radius:8px;text-decoration:none;color:#fff}
+    .gov-item{display:flex;justify-content:space-between;align-items:center;background:rgba(4,9,20,.92);border:1px solid #1e3a5f;padding:11px 13px;border-radius:8px;text-decoration:none;color:#fff}
     .gov-item span{font-size:13px;font-weight:700;display:block}
     .gov-item small{font-size:11px;color:#94a3b8}
     .gov-tag{background:rgba(16,185,129,.2);color:#34d399;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800}
-    .q-opt{display:block;width:100%;text-align:left;background:#040914;border:1px solid #264673;color:#e2e8f0;padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;cursor:pointer}
+    .q-opt{display:block;width:100%;text-align:left;background:rgba(4,9,20,.92);border:1px solid #264673;color:#e2e8f0;padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;cursor:pointer}
     video{width:100%;border-radius:8px;border:1px solid var(--cyan);margin-top:10px;display:none}
-    footer{text-align:center;padding:20px 16px 36px;border-top:1px solid var(--border);background:#030711;margin-top:10px}
+    footer{text-align:center;padding:20px 16px 36px;border-top:1px solid var(--border);background:rgba(2,6,17,.92);margin-top:10px}
   </style>
 </head>
 <body>
+  <canvas id="cyberCanvas"></canvas>
+  <div class="cyber-grid"></div>
+  <div class="radar-ring"></div>
+  <div class="radar-sweep"></div>
+
   <nav class="navbar">
     <div class="brand">
       <svg width="26" height="26" viewBox="0 0 64 64" fill="none">
@@ -153,6 +163,22 @@
     <div style="font-size:11px;color:#94a3b8">SATARK INDIA 2.0 • © 2027</div>
   </footer>
 <script>
+  // लाइव साइबर डेटा बैकग्राउंड एनिमेशन
+  const cvs=document.getElementById("cyberCanvas"),ctx=cvs.getContext("2d");
+  let cols,drops;
+  function initCvs(){cvs.width=innerWidth;cvs.height=innerHeight;cols=Math.floor(cvs.width/18);drops=Array(cols).fill(1);}
+  initCvs();addEventListener("resize",initCvs);
+  setInterval(()=>{
+    ctx.fillStyle="rgba(2,6,17,0.14)";ctx.fillRect(0,0,cvs.width,cvs.height);
+    ctx.fillStyle="#06b6d4";ctx.font="13px monospace";
+    for(let i=0;i<drops.length;i++){
+      const ch=Math.random()>.5?"1":"0";
+      ctx.fillText(ch,i*18,drops[i]*18);
+      if(drops[i]*18>cvs.height&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    }
+  },55);
+
   const RTDB = "https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com";
   let tab="mobile",hi=true,allReports=[],camStream=null;
   const dbT=document.getElementById("dbStatusText");
@@ -183,22 +209,15 @@
     if(RTDB.includes("YOUR-PROJECT-ID")){
       dbT.className="warn";
       dbT.innerText="LOCAL SHIELD ACTIVE ("+allReports.length+" REPORTS)";
-      renderList();
-      return;
+      renderList();return;
     }
     try{
-      const r=await fetch(RTDB+"/reports.json");
-      if(!r.ok)throw new Error(r.status);
+      const r=await fetch(RTDB+"/reports.json");if(!r.ok)throw new Error(r.status);
       const data=await r.json()||{};
       allReports=Object.values(data).filter(x=>x&&x.value).reverse();
-      dbT.className="";
-      dbT.innerText="VERIFIED DATABASE CONNECTED ("+allReports.length+" REPORTS)";
+      dbT.className="";dbT.innerText="VERIFIED DATABASE CONNECTED ("+allReports.length+" REPORTS)";
       renderList();
-    }catch(e){
-      dbT.className="warn";
-      dbT.innerText="LOCAL SHIELD ("+allReports.length+" REPORTS)";
-      renderList();
-    }
+    }catch(e){dbT.className="warn";dbT.innerText="LOCAL SHIELD ("+allReports.length+" REPORTS)";renderList();}
   }
   loadAll();
 
@@ -209,15 +228,10 @@
     document.getElementById("runCheckBtn").innerText=hi?"स्मार्ट जांच शुरू करें":"Run Smart Scan";
   };
 
-  function stopCam(){
-    if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}
-    document.getElementById("qrVideo").style.display="none";
-  }
+  function stopCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}document.getElementById("qrVideo").style.display="none";}
 
   window.switchTab=(t,b)=>{
-    tab=t;stopCam();
-    document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");
+    tab=t;stopCam();document.querySelectorAll(".tab-btn").forEach(x=>x.classList.remove("active"));b.classList.add("active");
     document.getElementById("checkResult").style.display="none";
     document.getElementById("textArea").style.display=t==="qr"?"none":"block";
     document.getElementById("qrArea").style.display=t==="qr"?"block":"none";
@@ -230,33 +244,24 @@
     const res=document.getElementById("checkResult");res.style.display="block";
     const clean=norm(type,raw);
     const m=allReports.filter(x=>x.value===clean||clean.includes(x.value));
-    if(m.length>0){
-      res.className="result-box res-reported";
-      res.innerHTML=`<span class="badge" style="background:#ef4444;color:#fff">🚨 REPORTED FRAUD (${m.length})</span><br><b>पहचान:</b> ${clean}<br>तुरंत <b>1930</b> पर कॉल करें।`;
-      return;
-    }
+    if(m.length>0){res.className="result-box res-reported";res.innerHTML=`<span class="badge" style="background:#ef4444;color:#fff">🚨 REPORTED FRAUD (${m.length})</span><br><b>पहचान:</b> ${clean}<br>तुरंत <b>1930</b> पर कॉल करें।`;return;}
     if(type==="sms"){
       const hits=["kyc","block","electricity","disconnect","lottery","arrest","cbi","police","apk","refund","otp"].filter(k=>clean.includes(k));
       res.className=hits.length?"result-box res-reported":"result-box res-clean";
-      res.innerHTML=hits.length?`<span class="badge" style="background:#ef4444;color:#fff">⚠️ SCAM ALERT</span><br>संदिग्ध शब्द मिले: ${hits.join(", ").toUpperCase()}`:`<span class="badge" style="background:#06b6d4;color:#000">✅ SMS CHECKED</span><br>कोई फ्रॉड शब्द नहीं मिला।`;
-      return;
+      res.innerHTML=hits.length?`<span class="badge" style="background:#ef4444;color:#fff">⚠️ SCAM ALERT</span><br>संदिग्ध शब्द मिले: ${hits.join(", ").toUpperCase()}`:`<span class="badge" style="background:#06b6d4;color:#000">✅ SMS CHECKED</span><br>कोई फ्रॉड शब्द नहीं मिला।`;return;
     }
     if(raw.toLowerCase().startsWith("upi://")||type==="qr"||type==="upi"){
       const pa=(raw.match(/pa=([^&]+)/i)||[])[1]||clean;
       const pn=decodeURIComponent((raw.match(/pn=([^&]+)/i)||[])[1]||"Unknown").replace(/\+/g," ");
-      res.className="result-box res-suspicious";
-      res.innerHTML=`<span class="badge" style="background:#f59e0b;color:#000">🔍 UPI/QR DETAILS</span><br>• <b>UPI ID:</b> ${decodeURIComponent(pa)}<br>• <b>नाम:</b> ${pn}<br>पैसे पाने के लिए कभी UPI PIN न डालें।`;
-      return;
+      res.className="result-box res-suspicious";res.innerHTML=`<span class="badge" style="background:#f59e0b;color:#000">🔍 UPI/QR DETAILS</span><br>• <b>UPI ID:</b> ${decodeURIComponent(pa)}<br>• <b>नाम:</b> ${pn}<br>पैसे पाने के लिए कभी UPI PIN न डालें।`;return;
     }
     if(type==="url"||clean.startsWith("http")){
       const bad=clean.endsWith(".apk")||clean.startsWith("http://")||/\.(xyz|top|tk|ml|ga|cf|vip)/.test(clean);
       res.className=bad?"result-box res-suspicious":"result-box res-clean";
-      res.innerHTML=bad?`<span class="badge" style="background:#ef4444;color:#fff">⚠️ UNSAFE LINK</span><br>यह लिंक असुरक्षित हो सकता है।`:`<span class="badge" style="background:#06b6d4;color:#000">ℹ️ URL CHECKED</span><br><b>लिंक:</b> ${clean}`;
-      return;
+      res.innerHTML=bad?`<span class="badge" style="background:#ef4444;color:#fff">⚠️ UNSAFE LINK</span><br>यह लिंक असुरक्षित हो सकता है।`:`<span class="badge" style="background:#06b6d4;color:#000">ℹ️ URL CHECKED</span><br><b>लिंक:</b> ${clean}`;return;
     }
     const validMob=/^[6-9]\d{9}$/.test(clean);
-    res.className="result-box res-clean";
-    res.innerHTML=`<span class="badge" style="background:#06b6d4;color:#000">📱 MOBILE REPORT</span><br>• <b>नंबर:</b> ${clean} (${validMob?"वैध भारतीय नंबर":"अमान्य प्रारूप"})<br>• <b>डेटाबेस:</b> 0 रिपोर्ट दर्ज`;
+    res.className="result-box res-clean";res.innerHTML=`<span class="badge" style="background:#06b6d4;color:#000">📱 MOBILE REPORT</span><br>• <b>नंबर:</b> ${clean} (${validMob?"वैध भारतीय नंबर":"अमान्य प्रारूप"})<br>• <b>डेटाबेस:</b> 0 रिपोर्ट दर्ज`;
   }
 
   window.runCheck=()=>{const v=document.getElementById("searchInput").value.trim();if(!v)return alert("जानकारी दर्ज करें!");smartAnalyze(v,tab);};
@@ -275,24 +280,15 @@
   };
 
   window.submitReport=async()=>{
-    const type=document.getElementById("repType").value;
-    const rawVal=document.getElementById("repValue").value.trim();
-    const category=document.getElementById("repCategory").value.trim()||"Cyber Fraud";
-    const description=document.getElementById("repDesc").value.trim();
+    const type=document.getElementById("repType").value,rawVal=document.getElementById("repValue").value.trim();
+    const category=document.getElementById("repCategory").value.trim()||"Cyber Fraud",description=document.getElementById("repDesc").value.trim();
     const msg=document.getElementById("repStatusMsg");
     if(!rawVal)return alert("संदिग्ध नंबर, UPI या लिंक लिखें!");
     const entry={type,value:norm(type,rawVal),category,description,time:Date.now()};
-    const localData=JSON.parse(localStorage.getItem("satark_reports")||"[]");
-    localData.unshift(entry);
-    localStorage.setItem("satark_reports",JSON.stringify(localData));
-    if(!RTDB.includes("YOUR-PROJECT-ID")){
-      try{await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)});}catch(e){}
-    }
-    document.getElementById("repValue").value="";
-    document.getElementById("repCategory").value="";
-    document.getElementById("repDesc").value="";
-    msg.style.color="#34d399";msg.innerText="✅ रिपोर्ट सबमिट हो गई!";
-    loadAll();
+    const localData=JSON.parse(localStorage.getItem("satark_reports")||"[]");localData.unshift(entry);localStorage.setItem("satark_reports",JSON.stringify(localData));
+    if(!RTDB.includes("YOUR-PROJECT-ID")){try{await fetch(RTDB+"/reports.json",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(entry)});}catch(e){}}
+    document.getElementById("repValue").value="";document.getElementById("repCategory").value="";document.getElementById("repDesc").value="";
+    msg.style.color="#34d399";msg.innerText="✅ रिपोर्ट सबमिट हो गई!";loadAll();
   };
 
   const quizData=[
